@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import apiClient from '../api/client';
 
 interface School {
@@ -10,6 +11,7 @@ interface School {
 function Dashboard() {
   const [schools, setSchools] = useState<School[]>([]);
   const [error, setError] = useState('');
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchSchools = async () => {
@@ -24,9 +26,17 @@ function Dashboard() {
     fetchSchools();
   }, []);
 
+  const handleLogout = () => {
+    localStorage.removeItem('authToken');
+    navigate('/login');
+  };
+
   return (
     <div style={{ maxWidth: '500px', margin: '50px auto' }}>
-      <h2>Dashboard</h2>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <h2>Dashboard</h2>
+        <button onClick={handleLogout}>Log Out</button>
+      </div>
       {error && <p style={{ color: 'red' }}>{error}</p>}
       <h3>Schools</h3>
       <ul>
