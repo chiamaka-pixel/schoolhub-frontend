@@ -39,6 +39,7 @@ function Dashboard() {
         <button onClick={handleLogout}>Log Out</button>
       </div>
       <Link to="/students">View Students →</Link>
+      <Link to="/teachers">View Teachers →</Link>
       {error && <p style={{ color: 'red' }}>{error}</p>}
       <h3>Schools</h3>
       <ul>
