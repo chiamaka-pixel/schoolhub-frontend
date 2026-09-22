@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import apiClient from '../api/client';
 
@@ -5,6 +6,7 @@ function Login() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -17,8 +19,8 @@ function Login() {
       });
 
       const token = response.data.token;
-      localStorage.setItem('authToken', token);
-      alert('Login successful! Token saved.');
+         localStorage.setItem('authToken', token);
+   navigate('/dashboard');
     } catch (err) {
       setError('Invalid username or password.');
     }
