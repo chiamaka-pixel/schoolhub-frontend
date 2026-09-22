@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import apiClient from '../api/client';
@@ -37,6 +38,7 @@ function Dashboard() {
         <h2>Dashboard</h2>
         <button onClick={handleLogout}>Log Out</button>
       </div>
+      <Link to="/students">View Students →</Link>
       {error && <p style={{ color: 'red' }}>{error}</p>}
       <h3>Schools</h3>
       <ul>
