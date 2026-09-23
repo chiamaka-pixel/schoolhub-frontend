@@ -3,6 +3,7 @@ import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import Students from './pages/Students';
 import Teachers from './pages/Teachers';
+import RegisterSchool from './pages/RegisterSchool';
 import ProtectedRoute from './components/ProtectedRoute';
 
 function App() {
@@ -10,6 +11,7 @@ function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/login" element={<Login />} />
+        <Route path="/register-school" element={<RegisterSchool />} />
         <Route
           path="/dashboard"
           element={

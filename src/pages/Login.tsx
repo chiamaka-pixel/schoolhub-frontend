@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import apiClient from '../api/client';
 
 function Login() {
@@ -63,6 +63,12 @@ function Login() {
             Log In
           </button>
         </form>
+        <p className="text-center text-sm text-gray-500 mt-4">
+          New school?{' '}
+          <Link to="/register-school" className="text-blue-600 hover:underline">
+            Register here
+          </Link>
+        </p>
       </div>
     </div>
   );
