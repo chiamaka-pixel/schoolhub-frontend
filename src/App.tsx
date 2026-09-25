@@ -4,6 +4,7 @@ import Dashboard from './pages/Dashboard';
 import Students from './pages/Students';
 import Teachers from './pages/Teachers';
 import RegisterSchool from './pages/RegisterSchool';
+import SchoolDetail from './pages/SchoolDetail';
 import ProtectedRoute from './components/ProtectedRoute';
 
 function App() {
@@ -33,6 +34,14 @@ function App() {
           element={
             <ProtectedRoute>
               <Teachers />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/schools/:id"
+          element={
+            <ProtectedRoute>
+              <SchoolDetail />
             </ProtectedRoute>
           }
         />

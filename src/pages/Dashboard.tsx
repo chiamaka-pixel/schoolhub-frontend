@@ -63,12 +63,18 @@ function Dashboard() {
 
         <h3 className="text-lg font-medium text-gray-700 mb-2">Schools</h3>
         <ul className="divide-y divide-gray-200">
-          {schools.map((school) => (
-            <li key={school.id} className="py-3 text-sm text-gray-700">
-              <span className="font-medium">{school.name}</span> — {school.school_type}
-            </li>
-          ))}
-        </ul>
+  {schools.map((school) => (
+    <li key={school.id} className="py-3 text-sm text-gray-700">
+      <Link
+        to={`/schools/${school.id}`}
+        className="font-medium text-blue-600 hover:underline"
+      >
+        {school.name}
+      </Link>{' '}
+      — {school.school_type}
+    </li>
+  ))}
+</ul>
       </div>
     </div>
   );
