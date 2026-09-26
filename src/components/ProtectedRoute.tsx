@@ -1,5 +1,6 @@
 import { Navigate } from 'react-router-dom';
 import type { ReactNode } from 'react';
+import Navbar from './Navbar';
 
 interface ProtectedRouteProps {
   children: ReactNode;
@@ -12,7 +13,12 @@ function ProtectedRoute({ children }: ProtectedRouteProps) {
     return <Navigate to="/login" />;
   }
 
-  return <>{children}</>;
+  return (
+    <>
+      <Navbar />
+      {children}
+    </>
+  );
 }
 
 export default ProtectedRoute;

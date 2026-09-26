@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import apiClient from '../api/client';
 
 interface Student {
@@ -20,8 +19,6 @@ interface Term {
 }
 
 function TeacherDashboard() {
-  const navigate = useNavigate();
-
   const [students, setStudents] = useState<Student[]>([]);
   const [classes, setClasses] = useState<ClassOption[]>([]);
   const [subjects, setSubjects] = useState<Subject[]>([]);
@@ -57,11 +54,6 @@ function TeacherDashboard() {
     };
     loadData();
   }, []);
-
-  const handleLogout = () => {
-    localStorage.removeItem('authToken');
-    navigate('/login');
-  };
 
   const handleMarkAttendance = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -107,15 +99,7 @@ function TeacherDashboard() {
   return (
     <div className="min-h-screen bg-gray-100 p-8">
       <div className="max-w-2xl mx-auto bg-white p-6 rounded-lg shadow-md space-y-8">
-        <div className="flex justify-between items-center">
-          <h2 className="text-2xl font-semibold text-gray-800">Teacher Dashboard</h2>
-          <button
-            onClick={handleLogout}
-            className="bg-red-500 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-red-600 transition"
-          >
-            Log Out
-          </button>
-        </div>
+        <h2 className="text-2xl font-semibold text-gray-800">Teacher Dashboard</h2>
 
         {/* MARK ATTENDANCE */}
         <div>
