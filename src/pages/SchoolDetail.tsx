@@ -16,18 +16,31 @@ interface Student {
   status: string;
 }
 
+interface Teacher {
+  id: number;
+  department: string;
+}
+
 function SchoolDetail() {
   const { id } = useParams();
   const [school, setSchool] = useState<School | null>(null);
   const [students, setStudents] = useState<Student[]>([]);
+  const [teachers, setTeachers] = useState<Teacher[]>([]);
   const [error, setError] = useState('');
 
-  const [showForm, setShowForm] = useState(false);
-  const [username, setUsername] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [gender, setGender] = useState('');
-  const [formError, setFormError] = useState('');
+  const [showStudentForm, setShowStudentForm] = useState(false);
+  const [studentUsername, setStudentUsername] = useState('');
+  const [studentEmail, setStudentEmail] = useState('');
+  const [studentPassword, setStudentPassword] = useState('');
+  const [studentGender, setStudentGender] = useState('');
+  const [studentFormError, setStudentFormError] = useState('');
+
+  const [showTeacherForm, setShowTeacherForm] = useState(false);
+  const [teacherUsername, setTeacherUsername] = useState('');
+  const [teacherEmail, setTeacherEmail] = useState('');
+  const [teacherPassword, setTeacherPassword] = useState('');
+  const [teacherDepartment, setTeacherDepartment] = useState('');
+  const [teacherFormError, setTeacherFormError] = useState('');
 
   const fetchData = async () => {
     try {
@@ -35,10 +48,14 @@ function SchoolDetail() {
       setSchool(schoolResponse.data);
 
       const studentsResponse = await apiClient.get('/students/');
-      const schoolStudents = studentsResponse.data.filter(
-        (s: any) => s.school === Number(id)
+      setStudents(
+        studentsResponse.data.filter((s: any) => s.school === Number(id))
       );
-      setStudents(schoolStudents);
+
+      const teachersResponse = await apiClient.get('/teachers/');
+      setTeachers(
+        teachersResponse.data.filter((t: any) => t.school === Number(id))
+      );
     } catch (err) {
       setError('Could not load school details.');
     }
@@ -50,25 +67,43 @@ function SchoolDetail() {
 
   const handleAddStudent = async (e: React.FormEvent) => {
     e.preventDefault();
-    setFormError('');
-
+    setStudentFormError('');
     try {
       await apiClient.post('/create-student/', {
-        username,
-        email,
-        password,
-        gender,
+        username: studentUsername,
+        email: studentEmail,
+        password: studentPassword,
+        gender: studentGender,
       });
-
-      setUsername('');
-      setEmail('');
-      setPassword('');
-      setGender('');
-      setShowForm(false);
-
+      setStudentUsername('');
+      setStudentEmail('');
+      setStudentPassword('');
+      setStudentGender('');
+      setShowStudentForm(false);
       fetchData();
     } catch (err) {
-      setFormError('Could not add student. Check the details and try again.');
+      setStudentFormError('Could not add student. Check the details and try again.');
+    }
+  };
+
+  const handleAddTeacher = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setTeacherFormError('');
+    try {
+      await apiClient.post('/create-teacher/', {
+        username: teacherUsername,
+        email: teacherEmail,
+        password: teacherPassword,
+        department: teacherDepartment,
+      });
+      setTeacherUsername('');
+      setTeacherEmail('');
+      setTeacherPassword('');
+      setTeacherDepartment('');
+      setShowTeacherForm(false);
+      fetchData();
+    } catch (err) {
+      setTeacherFormError('Could not add teacher. Check the details and try again.');
     }
   };
 
@@ -91,71 +126,57 @@ function SchoolDetail() {
         </h2>
         <p className="text-sm text-gray-500 mb-6">{school.school_type}</p>
 
+        {/* STUDENTS SECTION */}
         <div className="flex justify-between items-center mb-2">
           <h3 className="text-lg font-medium text-gray-700">
             Students ({students.length})
           </h3>
           <button
-            onClick={() => setShowForm(!showForm)}
+            onClick={() => setShowStudentForm(!showStudentForm)}
             className="bg-blue-600 text-white px-3 py-1.5 rounded-md text-sm font-medium hover:bg-blue-700 transition"
           >
-            {showForm ? 'Cancel' : '+ Add Student'}
+            {showStudentForm ? 'Cancel' : '+ Add Student'}
           </button>
         </div>
 
-        {showForm && (
+        {showStudentForm && (
           <form
             onSubmit={handleAddStudent}
             className="bg-gray-50 border border-gray-200 rounded-md p-4 mb-4 space-y-3"
           >
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Username
-              </label>
-              <input
-                type="text"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Email
-              </label>
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Password
-              </label>
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Gender
-              </label>
-              <select
-                value={gender}
-                onChange={(e) => setGender(e.target.value)}
-                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"
-              >
-                <option value="">-- Select --</option>
-                <option value="male">Male</option>
-                <option value="female">Female</option>
-              </select>
-            </div>
-            {formError && <p className="text-red-600 text-sm">{formError}</p>}
+            <input
+              type="text"
+              placeholder="Username"
+              value={studentUsername}
+              onChange={(e) => setStudentUsername(e.target.value)}
+              className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"
+            />
+            <input
+              type="email"
+              placeholder="Email"
+              value={studentEmail}
+              onChange={(e) => setStudentEmail(e.target.value)}
+              className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"
+            />
+            <input
+              type="password"
+              placeholder="Password"
+              value={studentPassword}
+              onChange={(e) => setStudentPassword(e.target.value)}
+              className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"
+            />
+            <select
+              value={studentGender}
+              onChange={(e) => setStudentGender(e.target.value)}
+              className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"
+            >
+              <option value="">-- Select Gender --</option>
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+            </select>
+            {studentFormError && (
+              <p className="text-red-600 text-sm">{studentFormError}</p>
+            )}
             <button
               type="submit"
               className="bg-green-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-green-700 transition"
@@ -165,10 +186,76 @@ function SchoolDetail() {
           </form>
         )}
 
-        <ul className="divide-y divide-gray-200">
+        <ul className="divide-y divide-gray-200 mb-8">
           {students.map((student) => (
             <li key={student.id} className="py-3 text-sm text-gray-700">
               Student #{student.id} — {student.status}
+            </li>
+          ))}
+        </ul>
+
+        {/* TEACHERS SECTION */}
+        <div className="flex justify-between items-center mb-2">
+          <h3 className="text-lg font-medium text-gray-700">
+            Teachers ({teachers.length})
+          </h3>
+          <button
+            onClick={() => setShowTeacherForm(!showTeacherForm)}
+            className="bg-blue-600 text-white px-3 py-1.5 rounded-md text-sm font-medium hover:bg-blue-700 transition"
+          >
+            {showTeacherForm ? 'Cancel' : '+ Add Teacher'}
+          </button>
+        </div>
+
+        {showTeacherForm && (
+          <form
+            onSubmit={handleAddTeacher}
+            className="bg-gray-50 border border-gray-200 rounded-md p-4 mb-4 space-y-3"
+          >
+            <input
+              type="text"
+              placeholder="Username"
+              value={teacherUsername}
+              onChange={(e) => setTeacherUsername(e.target.value)}
+              className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"
+            />
+            <input
+              type="email"
+              placeholder="Email"
+              value={teacherEmail}
+              onChange={(e) => setTeacherEmail(e.target.value)}
+              className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"
+            />
+            <input
+              type="password"
+              placeholder="Password"
+              value={teacherPassword}
+              onChange={(e) => setTeacherPassword(e.target.value)}
+              className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"
+            />
+            <input
+              type="text"
+              placeholder="Department"
+              value={teacherDepartment}
+              onChange={(e) => setTeacherDepartment(e.target.value)}
+              className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"
+            />
+            {teacherFormError && (
+              <p className="text-red-600 text-sm">{teacherFormError}</p>
+            )}
+            <button
+              type="submit"
+              className="bg-green-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-green-700 transition"
+            >
+              Save Teacher
+            </button>
+          </form>
+        )}
+
+        <ul className="divide-y divide-gray-200">
+          {teachers.map((teacher) => (
+            <li key={teacher.id} className="py-3 text-sm text-gray-700">
+              Teacher #{teacher.id} — {teacher.department || 'N/A'}
             </li>
           ))}
         </ul>
