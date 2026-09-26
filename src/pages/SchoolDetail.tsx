@@ -264,4 +264,5 @@ function SchoolDetail() {
   );
 }
 
+
 export default SchoolDetail;
