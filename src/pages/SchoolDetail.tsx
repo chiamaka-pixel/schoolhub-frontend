@@ -6,19 +6,38 @@ interface School {
   id: number;
   name: string;
   school_type: string;
-  address: string;
-  phone: string;
-  email: string;
 }
-
 interface Student {
   id: number;
   status: string;
 }
-
 interface Teacher {
   id: number;
   department: string;
+}
+interface AcademicLevel {
+  id: number;
+  name: string;
+  order: number;
+}
+interface AcademicSession {
+  id: number;
+  name: string;
+}
+interface Term {
+  id: number;
+  name: string;
+  session: number;
+}
+interface ClassOption {
+  id: number;
+  name: string;
+  level: number;
+}
+interface Subject {
+  id: number;
+  name: string;
+  code: string;
 }
 
 function SchoolDetail() {
@@ -26,36 +45,78 @@ function SchoolDetail() {
   const [school, setSchool] = useState<School | null>(null);
   const [students, setStudents] = useState<Student[]>([]);
   const [teachers, setTeachers] = useState<Teacher[]>([]);
+  const [levels, setLevels] = useState<AcademicLevel[]>([]);
+  const [sessions, setSessions] = useState<AcademicSession[]>([]);
+  const [terms, setTerms] = useState<Term[]>([]);
+  const [classes, setClasses] = useState<ClassOption[]>([]);
+  const [subjects, setSubjects] = useState<Subject[]>([]);
   const [error, setError] = useState('');
 
+  // toggles
   const [showStudentForm, setShowStudentForm] = useState(false);
+  const [showTeacherForm, setShowTeacherForm] = useState(false);
+  const [showLevelForm, setShowLevelForm] = useState(false);
+  const [showSessionForm, setShowSessionForm] = useState(false);
+  const [showTermForm, setShowTermForm] = useState(false);
+  const [showClassForm, setShowClassForm] = useState(false);
+  const [showSubjectForm, setShowSubjectForm] = useState(false);
+
+  // student form
   const [studentUsername, setStudentUsername] = useState('');
   const [studentEmail, setStudentEmail] = useState('');
   const [studentPassword, setStudentPassword] = useState('');
   const [studentGender, setStudentGender] = useState('');
-  const [studentFormError, setStudentFormError] = useState('');
 
-  const [showTeacherForm, setShowTeacherForm] = useState(false);
+  // teacher form
   const [teacherUsername, setTeacherUsername] = useState('');
   const [teacherEmail, setTeacherEmail] = useState('');
   const [teacherPassword, setTeacherPassword] = useState('');
   const [teacherDepartment, setTeacherDepartment] = useState('');
-  const [teacherFormError, setTeacherFormError] = useState('');
+
+  // level form
+  const [levelName, setLevelName] = useState('');
+  const [levelOrder, setLevelOrder] = useState('');
+
+  // session form
+  const [sessionName, setSessionName] = useState('');
+
+  // term form
+  const [termName, setTermName] = useState('');
+  const [termSession, setTermSession] = useState('');
+
+  // class form
+  const [className, setClassName] = useState('');
+  const [classLevel, setClassLevel] = useState('');
+
+  // subject form
+  const [subjectName, setSubjectName] = useState('');
+  const [subjectCode, setSubjectCode] = useState('');
+
+  const [formMessage, setFormMessage] = useState('');
 
   const fetchData = async () => {
     try {
-      const schoolResponse = await apiClient.get(`/schools/${id}/`);
-      setSchool(schoolResponse.data);
-
-      const studentsResponse = await apiClient.get('/students/');
-      setStudents(
-        studentsResponse.data.filter((s: any) => s.school === Number(id))
-      );
-
-      const teachersResponse = await apiClient.get('/teachers/');
-      setTeachers(
-        teachersResponse.data.filter((t: any) => t.school === Number(id))
-      );
+      const [
+        schoolRes, studentsRes, teachersRes,
+        levelsRes, sessionsRes, termsRes, classesRes, subjectsRes,
+      ] = await Promise.all([
+        apiClient.get(`/schools/${id}/`),
+        apiClient.get('/students/'),
+        apiClient.get('/teachers/'),
+        apiClient.get('/levels/'),
+        apiClient.get('/sessions/'),
+        apiClient.get('/terms/'),
+        apiClient.get('/classes/'),
+        apiClient.get('/subjects/'),
+      ]);
+      setSchool(schoolRes.data);
+      setStudents(studentsRes.data.filter((s: any) => s.school === Number(id)));
+      setTeachers(teachersRes.data.filter((t: any) => t.school === Number(id)));
+      setLevels(levelsRes.data);
+      setSessions(sessionsRes.data);
+      setTerms(termsRes.data);
+      setClasses(classesRes.data);
+      setSubjects(subjectsRes.data);
     } catch (err) {
       setError('Could not load school details.');
     }
@@ -67,7 +128,6 @@ function SchoolDetail() {
 
   const handleAddStudent = async (e: React.FormEvent) => {
     e.preventDefault();
-    setStudentFormError('');
     try {
       await apiClient.post('/create-student/', {
         username: studentUsername,
@@ -75,20 +135,16 @@ function SchoolDetail() {
         password: studentPassword,
         gender: studentGender,
       });
-      setStudentUsername('');
-      setStudentEmail('');
-      setStudentPassword('');
-      setStudentGender('');
+      setStudentUsername(''); setStudentEmail(''); setStudentPassword(''); setStudentGender('');
       setShowStudentForm(false);
       fetchData();
     } catch (err) {
-      setStudentFormError('Could not add student. Check the details and try again.');
+      setFormMessage('Could not add student.');
     }
   };
 
   const handleAddTeacher = async (e: React.FormEvent) => {
     e.preventDefault();
-    setTeacherFormError('');
     try {
       await apiClient.post('/create-teacher/', {
         username: teacherUsername,
@@ -96,24 +152,88 @@ function SchoolDetail() {
         password: teacherPassword,
         department: teacherDepartment,
       });
-      setTeacherUsername('');
-      setTeacherEmail('');
-      setTeacherPassword('');
-      setTeacherDepartment('');
+      setTeacherUsername(''); setTeacherEmail(''); setTeacherPassword(''); setTeacherDepartment('');
       setShowTeacherForm(false);
       fetchData();
     } catch (err) {
-      setTeacherFormError('Could not add teacher. Check the details and try again.');
+      setFormMessage('Could not add teacher.');
     }
   };
 
-  if (error) {
-    return <p className="text-red-600 p-8">{error}</p>;
-  }
+  const handleAddLevel = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await apiClient.post('/levels/', {
+        name: levelName,
+        order: Number(levelOrder),
+      });
+      setLevelName(''); setLevelOrder('');
+      setShowLevelForm(false);
+      fetchData();
+    } catch (err) {
+      setFormMessage('Could not add level.');
+    }
+  };
 
-  if (!school) {
-    return <p className="p-8">Loading...</p>;
-  }
+  const handleAddSession = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await apiClient.post('/sessions/', { name: sessionName });
+      setSessionName('');
+      setShowSessionForm(false);
+      fetchData();
+    } catch (err) {
+      setFormMessage('Could not add session.');
+    }
+  };
+
+  const handleAddTerm = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await apiClient.post('/terms/', {
+        name: termName,
+        session: Number(termSession),
+      });
+      setTermName(''); setTermSession('');
+      setShowTermForm(false);
+      fetchData();
+    } catch (err) {
+      setFormMessage('Could not add term.');
+    }
+  };
+
+  const handleAddClass = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await apiClient.post('/classes/', {
+        name: className,
+        level: Number(classLevel),
+      });
+      setClassName(''); setClassLevel('');
+      setShowClassForm(false);
+      fetchData();
+    } catch (err) {
+      setFormMessage('Could not add class.');
+    }
+  };
+
+  const handleAddSubject = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await apiClient.post('/subjects/', {
+        name: subjectName,
+        code: subjectCode,
+      });
+      setSubjectName(''); setSubjectCode('');
+      setShowSubjectForm(false);
+      fetchData();
+    } catch (err) {
+      setFormMessage('Could not add subject.');
+    }
+  };
+
+  if (error) return <p className="text-red-600 p-8">{error}</p>;
+  if (!school) return <p className="p-8">Loading...</p>;
 
   return (
     <div className="min-h-screen bg-gray-100 p-8">
@@ -121,148 +241,133 @@ function SchoolDetail() {
         <Link to="/dashboard" className="text-gray-500 hover:text-blue-600 text-sm">
           ← Back to Dashboard
         </Link>
-        <h2 className="text-2xl font-semibold text-gray-800 mt-2 mb-1">
-          {school.name}
-        </h2>
+        <h2 className="text-2xl font-semibold text-gray-800 mt-2 mb-1">{school.name}</h2>
         <p className="text-sm text-gray-500 mb-6">{school.school_type}</p>
 
-        {/* STUDENTS SECTION */}
-        <div className="flex justify-between items-center mb-2">
-          <h3 className="text-lg font-medium text-gray-700">
-            Students ({students.length})
-          </h3>
-          <button
-            onClick={() => setShowStudentForm(!showStudentForm)}
-            className="bg-blue-600 text-white px-3 py-1.5 rounded-md text-sm font-medium hover:bg-blue-700 transition"
-          >
-            {showStudentForm ? 'Cancel' : '+ Add Student'}
-          </button>
-        </div>
+        {formMessage && <p className="text-red-600 text-sm mb-4">{formMessage}</p>}
 
+        {/* ACADEMIC LEVELS */}
+        <SectionHeader title={`Levels (${levels.length})`} show={showLevelForm} toggle={() => setShowLevelForm(!showLevelForm)} />
+        {showLevelForm && (
+          <form onSubmit={handleAddLevel} className="bg-gray-50 border rounded-md p-4 mb-4 space-y-3">
+            <input placeholder="Level name (e.g. SS 2)" value={levelName} onChange={(e) => setLevelName(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm" />
+            <input type="number" placeholder="Order (e.g. 1)" value={levelOrder} onChange={(e) => setLevelOrder(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm" />
+            <SaveButton label="Save Level" />
+          </form>
+        )}
+        <SimpleList items={levels.map((l) => `${l.name} (order ${l.order})`)} />
+
+        {/* SESSIONS */}
+        <SectionHeader title={`Sessions (${sessions.length})`} show={showSessionForm} toggle={() => setShowSessionForm(!showSessionForm)} />
+        {showSessionForm && (
+          <form onSubmit={handleAddSession} className="bg-gray-50 border rounded-md p-4 mb-4 space-y-3">
+            <input placeholder="Session name (e.g. 2026/2027)" value={sessionName} onChange={(e) => setSessionName(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm" />
+            <SaveButton label="Save Session" />
+          </form>
+        )}
+        <SimpleList items={sessions.map((s) => s.name)} />
+
+        {/* TERMS */}
+        <SectionHeader title={`Terms (${terms.length})`} show={showTermForm} toggle={() => setShowTermForm(!showTermForm)} />
+        {showTermForm && (
+          <form onSubmit={handleAddTerm} className="bg-gray-50 border rounded-md p-4 mb-4 space-y-3">
+            <input placeholder="Term name (e.g. First Term)" value={termName} onChange={(e) => setTermName(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm" />
+            <select value={termSession} onChange={(e) => setTermSession(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm">
+              <option value="">-- Select Session --</option>
+              {sessions.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+            </select>
+            <SaveButton label="Save Term" />
+          </form>
+        )}
+        <SimpleList items={terms.map((t) => t.name)} />
+
+        {/* CLASSES */}
+        <SectionHeader title={`Classes (${classes.length})`} show={showClassForm} toggle={() => setShowClassForm(!showClassForm)} />
+        {showClassForm && (
+          <form onSubmit={handleAddClass} className="bg-gray-50 border rounded-md p-4 mb-4 space-y-3">
+            <input placeholder="Class name (e.g. SS 2 Gold)" value={className} onChange={(e) => setClassName(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm" />
+            <select value={classLevel} onChange={(e) => setClassLevel(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm">
+              <option value="">-- Select Level --</option>
+              {levels.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+            </select>
+            <SaveButton label="Save Class" />
+          </form>
+        )}
+        <SimpleList items={classes.map((c) => c.name)} />
+
+        {/* SUBJECTS */}
+        <SectionHeader title={`Subjects (${subjects.length})`} show={showSubjectForm} toggle={() => setShowSubjectForm(!showSubjectForm)} />
+        {showSubjectForm && (
+          <form onSubmit={handleAddSubject} className="bg-gray-50 border rounded-md p-4 mb-4 space-y-3">
+            <input placeholder="Subject name" value={subjectName} onChange={(e) => setSubjectName(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm" />
+            <input placeholder="Subject code" value={subjectCode} onChange={(e) => setSubjectCode(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm" />
+            <SaveButton label="Save Subject" />
+          </form>
+        )}
+        <SimpleList items={subjects.map((s) => `${s.name} (${s.code})`)} />
+
+        {/* STUDENTS */}
+        <SectionHeader title={`Students (${students.length})`} show={showStudentForm} toggle={() => setShowStudentForm(!showStudentForm)} />
         {showStudentForm && (
-          <form
-            onSubmit={handleAddStudent}
-            className="bg-gray-50 border border-gray-200 rounded-md p-4 mb-4 space-y-3"
-          >
-            <input
-              type="text"
-              placeholder="Username"
-              value={studentUsername}
-              onChange={(e) => setStudentUsername(e.target.value)}
-              className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"
-            />
-            <input
-              type="email"
-              placeholder="Email"
-              value={studentEmail}
-              onChange={(e) => setStudentEmail(e.target.value)}
-              className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"
-            />
-            <input
-              type="password"
-              placeholder="Password"
-              value={studentPassword}
-              onChange={(e) => setStudentPassword(e.target.value)}
-              className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"
-            />
-            <select
-              value={studentGender}
-              onChange={(e) => setStudentGender(e.target.value)}
-              className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"
-            >
+          <form onSubmit={handleAddStudent} className="bg-gray-50 border rounded-md p-4 mb-4 space-y-3">
+            <input placeholder="Username" value={studentUsername} onChange={(e) => setStudentUsername(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm" />
+            <input type="email" placeholder="Email" value={studentEmail} onChange={(e) => setStudentEmail(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm" />
+            <input type="password" placeholder="Password" value={studentPassword} onChange={(e) => setStudentPassword(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm" />
+            <select value={studentGender} onChange={(e) => setStudentGender(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm">
               <option value="">-- Select Gender --</option>
               <option value="male">Male</option>
               <option value="female">Female</option>
             </select>
-            {studentFormError && (
-              <p className="text-red-600 text-sm">{studentFormError}</p>
-            )}
-            <button
-              type="submit"
-              className="bg-green-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-green-700 transition"
-            >
-              Save Student
-            </button>
+            <SaveButton label="Save Student" />
           </form>
         )}
+        <SimpleList items={students.map((s) => `Student #${s.id} — ${s.status}`)} />
 
-        <ul className="divide-y divide-gray-200 mb-8">
-          {students.map((student) => (
-            <li key={student.id} className="py-3 text-sm text-gray-700">
-              Student #{student.id} — {student.status}
-            </li>
-          ))}
-        </ul>
-
-        {/* TEACHERS SECTION */}
-        <div className="flex justify-between items-center mb-2">
-          <h3 className="text-lg font-medium text-gray-700">
-            Teachers ({teachers.length})
-          </h3>
-          <button
-            onClick={() => setShowTeacherForm(!showTeacherForm)}
-            className="bg-blue-600 text-white px-3 py-1.5 rounded-md text-sm font-medium hover:bg-blue-700 transition"
-          >
-            {showTeacherForm ? 'Cancel' : '+ Add Teacher'}
-          </button>
-        </div>
-
+        {/* TEACHERS */}
+        <SectionHeader title={`Teachers (${teachers.length})`} show={showTeacherForm} toggle={() => setShowTeacherForm(!showTeacherForm)} />
         {showTeacherForm && (
-          <form
-            onSubmit={handleAddTeacher}
-            className="bg-gray-50 border border-gray-200 rounded-md p-4 mb-4 space-y-3"
-          >
-            <input
-              type="text"
-              placeholder="Username"
-              value={teacherUsername}
-              onChange={(e) => setTeacherUsername(e.target.value)}
-              className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"
-            />
-            <input
-              type="email"
-              placeholder="Email"
-              value={teacherEmail}
-              onChange={(e) => setTeacherEmail(e.target.value)}
-              className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"
-            />
-            <input
-              type="password"
-              placeholder="Password"
-              value={teacherPassword}
-              onChange={(e) => setTeacherPassword(e.target.value)}
-              className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"
-            />
-            <input
-              type="text"
-              placeholder="Department"
-              value={teacherDepartment}
-              onChange={(e) => setTeacherDepartment(e.target.value)}
-              className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"
-            />
-            {teacherFormError && (
-              <p className="text-red-600 text-sm">{teacherFormError}</p>
-            )}
-            <button
-              type="submit"
-              className="bg-green-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-green-700 transition"
-            >
-              Save Teacher
-            </button>
+          <form onSubmit={handleAddTeacher} className="bg-gray-50 border rounded-md p-4 mb-4 space-y-3">
+            <input placeholder="Username" value={teacherUsername} onChange={(e) => setTeacherUsername(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm" />
+            <input type="email" placeholder="Email" value={teacherEmail} onChange={(e) => setTeacherEmail(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm" />
+            <input type="password" placeholder="Password" value={teacherPassword} onChange={(e) => setTeacherPassword(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm" />
+            <input placeholder="Department" value={teacherDepartment} onChange={(e) => setTeacherDepartment(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm" />
+            <SaveButton label="Save Teacher" />
           </form>
         )}
-
-        <ul className="divide-y divide-gray-200">
-          {teachers.map((teacher) => (
-            <li key={teacher.id} className="py-3 text-sm text-gray-700">
-              Teacher #{teacher.id} — {teacher.department || 'N/A'}
-            </li>
-          ))}
-        </ul>
+        <SimpleList items={teachers.map((t) => `Teacher #${t.id} — ${t.department || 'N/A'}`)} />
       </div>
     </div>
   );
 }
 
+function SectionHeader({ title, show, toggle }: { title: string; show: boolean; toggle: () => void }) {
+  return (
+    <div className="flex justify-between items-center mb-2 mt-6">
+      <h3 className="text-lg font-medium text-gray-700">{title}</h3>
+      <button onClick={toggle} className="bg-blue-600 text-white px-3 py-1.5 rounded-md text-sm font-medium hover:bg-blue-700 transition">
+        {show ? 'Cancel' : '+ Add'}
+      </button>
+    </div>
+  );
+}
+
+function SaveButton({ label }: { label: string }) {
+  return (
+    <button type="submit" className="bg-green-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-green-700 transition">
+      {label}
+    </button>
+  );
+}
+
+function SimpleList({ items }: { items: string[] }) {
+  if (items.length === 0) return <p className="text-sm text-gray-500 mb-2">None yet.</p>;
+  return (
+    <ul className="divide-y divide-gray-200 mb-2">
+      {items.map((item, i) => (
+        <li key={i} className="py-2 text-sm text-gray-700">{item}</li>
+      ))}
+    </ul>
+  );
+}
 
 export default SchoolDetail;
