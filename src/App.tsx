@@ -7,6 +7,7 @@ import RegisterSchool from './pages/RegisterSchool';
 import SchoolDetail from './pages/SchoolDetail';
 import TeacherDashboard from './pages/TeacherDashboard';
 import ProtectedRoute from './components/ProtectedRoute';
+import StudentDashboard from './pages/StudentDashboard';
 
 function App() {
   return (
@@ -54,6 +55,14 @@ function App() {
             </ProtectedRoute>
           }
         />
+        <Route
+  path="/student-dashboard"
+  element={
+    <ProtectedRoute>
+      <StudentDashboard />
+    </ProtectedRoute>
+  }
+/>
         <Route path="/" element={<Navigate to="/login" />} />
       </Routes>
     </BrowserRouter>

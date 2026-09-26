@@ -29,11 +29,13 @@ function Dashboard() {
   }, []);
 
   useEffect(() => {
-    if (user?.role === 'teacher') {
-      navigate('/teacher-dashboard');
-    }
-  }, [user]);
-
+  if (user?.role === 'teacher') {
+    navigate('/teacher-dashboard');
+  }
+  if (user?.role === 'student') {
+    navigate('/student-dashboard');
+  }
+}, [user]);
   const handleLogout = () => {
     localStorage.removeItem('authToken');
     navigate('/login');
@@ -108,11 +110,7 @@ function Dashboard() {
           </>
         )}
 
-        {user?.role === 'student' && (
-          <p className="text-gray-600 text-sm">
-            Your dedicated dashboard is coming soon.
-          </p>
-        )}
+       
       </div>
     </div>
   );
