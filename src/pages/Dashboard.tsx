@@ -35,6 +35,9 @@ function Dashboard() {
   if (user?.role === 'student') {
     navigate('/student-dashboard');
   }
+  if (user?.role === 'parent') {
+    navigate('/parent-dashboard');
+  }
 }, [user]);
   const handleLogout = () => {
     localStorage.removeItem('authToken');

@@ -8,6 +8,7 @@ import SchoolDetail from './pages/SchoolDetail';
 import TeacherDashboard from './pages/TeacherDashboard';
 import ProtectedRoute from './components/ProtectedRoute';
 import StudentDashboard from './pages/StudentDashboard';
+import ParentDashboard from './pages/ParentDashboard';
 
 function App() {
   return (
@@ -39,6 +40,14 @@ function App() {
             </ProtectedRoute>
           }
         />
+        <Route
+  path="/parent-dashboard"
+  element={
+    <ProtectedRoute>
+      <ParentDashboard />
+    </ProtectedRoute>
+  }
+/>
         <Route
           path="/schools/:id"
           element={
