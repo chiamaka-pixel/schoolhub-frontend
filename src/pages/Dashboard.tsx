@@ -28,6 +28,12 @@ function Dashboard() {
     fetchSchools();
   }, []);
 
+  useEffect(() => {
+    if (user?.role === 'teacher') {
+      navigate('/teacher-dashboard');
+    }
+  }, [user]);
+
   const handleLogout = () => {
     localStorage.removeItem('authToken');
     navigate('/login');
@@ -102,7 +108,7 @@ function Dashboard() {
           </>
         )}
 
-        {(user?.role === 'teacher' || user?.role === 'student') && (
+        {user?.role === 'student' && (
           <p className="text-gray-600 text-sm">
             Your dedicated dashboard is coming soon.
           </p>
