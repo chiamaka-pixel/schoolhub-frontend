@@ -4,12 +4,15 @@ import apiClient from '../api/client';
 interface Student {
   id: number;
   status: string;
+  username: string;
 }
 
 interface Result {
   id: number;
   student: number;
+  student_username: string;
   subject: number;
+  subject_name: string;
   term: number;
   ca_score: string;
   exam_score: string;
@@ -19,6 +22,7 @@ interface Result {
 interface Attendance {
   id: number;
   student: number;
+  student_username: string;
   date: string;
   status: string;
 }
@@ -62,7 +66,7 @@ function ParentDashboard() {
           <ul className="divide-y divide-gray-200">
             {children.map((child) => (
               <li key={child.id} className="py-3 text-sm text-gray-700">
-                Student #{child.id} — Status: {child.status}
+                {child.username} — Status: {child.status}
               </li>
             ))}
           </ul>
@@ -76,7 +80,7 @@ function ParentDashboard() {
           <ul className="divide-y divide-gray-200">
             {results.map((r) => (
               <li key={r.id} className="py-3 text-sm text-gray-700">
-                Student #{r.student} — Subject #{r.subject} — Total:{' '}
+                {r.student_username} — {r.subject_name} — Total:{' '}
                 <span className="font-medium">{r.total_score}</span>
               </li>
             ))}
@@ -91,7 +95,7 @@ function ParentDashboard() {
           <ul className="divide-y divide-gray-200">
             {attendance.map((a) => (
               <li key={a.id} className="py-3 text-sm text-gray-700">
-                Student #{a.student} — {a.date} —{' '}
+                {a.student_username} — {a.date} —{' '}
                 <span className="font-medium">{a.status}</span>
               </li>
             ))}

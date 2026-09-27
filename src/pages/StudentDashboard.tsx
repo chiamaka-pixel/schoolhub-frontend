@@ -4,6 +4,7 @@ import apiClient from '../api/client';
 interface Result {
   id: number;
   subject: number;
+  subject_name: string;
   term: number;
   ca_score: string;
   exam_score: string;
@@ -53,7 +54,7 @@ function StudentDashboard() {
           <ul className="divide-y divide-gray-200">
             {results.map((r) => (
               <li key={r.id} className="py-3 text-sm text-gray-700">
-                Subject #{r.subject} — CA: {r.ca_score}, Exam: {r.exam_score}, Total:{' '}
+                {r.subject_name} — CA: {r.ca_score}, Exam: {r.exam_score}, Total:{' '}
                 <span className="font-medium">{r.total_score}</span>
               </li>
             ))}

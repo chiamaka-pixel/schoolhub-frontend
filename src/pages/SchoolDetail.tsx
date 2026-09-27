@@ -10,10 +10,12 @@ interface School {
 interface Student {
   id: number;
   status: string;
+  username: string;
 }
 interface Teacher {
   id: number;
   department: string;
+  username: string;
 }
 interface AcademicLevel {
   id: number;
@@ -52,43 +54,41 @@ function SchoolDetail() {
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [error, setError] = useState('');
 
-  // toggles
   const [showStudentForm, setShowStudentForm] = useState(false);
   const [showTeacherForm, setShowTeacherForm] = useState(false);
+  const [showParentForm, setShowParentForm] = useState(false);
   const [showLevelForm, setShowLevelForm] = useState(false);
   const [showSessionForm, setShowSessionForm] = useState(false);
   const [showTermForm, setShowTermForm] = useState(false);
   const [showClassForm, setShowClassForm] = useState(false);
   const [showSubjectForm, setShowSubjectForm] = useState(false);
 
-  // student form
   const [studentUsername, setStudentUsername] = useState('');
   const [studentEmail, setStudentEmail] = useState('');
   const [studentPassword, setStudentPassword] = useState('');
   const [studentGender, setStudentGender] = useState('');
 
-  // teacher form
   const [teacherUsername, setTeacherUsername] = useState('');
   const [teacherEmail, setTeacherEmail] = useState('');
   const [teacherPassword, setTeacherPassword] = useState('');
   const [teacherDepartment, setTeacherDepartment] = useState('');
 
-  // level form
+  const [parentUsername, setParentUsername] = useState('');
+  const [parentEmail, setParentEmail] = useState('');
+  const [parentPassword, setParentPassword] = useState('');
+  const [parentStudentId, setParentStudentId] = useState('');
+
   const [levelName, setLevelName] = useState('');
   const [levelOrder, setLevelOrder] = useState('');
 
-  // session form
   const [sessionName, setSessionName] = useState('');
 
-  // term form
   const [termName, setTermName] = useState('');
   const [termSession, setTermSession] = useState('');
 
-  // class form
   const [className, setClassName] = useState('');
   const [classLevel, setClassLevel] = useState('');
 
-  // subject form
   const [subjectName, setSubjectName] = useState('');
   const [subjectCode, setSubjectCode] = useState('');
 
@@ -112,11 +112,18 @@ function SchoolDetail() {
       setSchool(schoolRes.data);
       setStudents(studentsRes.data.filter((s: any) => s.school === Number(id)));
       setTeachers(teachersRes.data.filter((t: any) => t.school === Number(id)));
-      setLevels(levelsRes.data);
-      setSessions(sessionsRes.data);
-      setTerms(termsRes.data);
-      setClasses(classesRes.data);
-      setSubjects(subjectsRes.data);
+     const schoolLevels = levelsRes.data.filter((l: any) => l.school === Number(id));
+const schoolSessions = sessionsRes.data.filter((s: any) => s.school === Number(id));
+const schoolSessionIds = schoolSessions.map((s: any) => s.id);
+const schoolTerms = termsRes.data.filter((t: any) => schoolSessionIds.includes(t.session));
+const schoolClasses = classesRes.data.filter((c: any) => c.school === Number(id));
+const schoolSubjects = subjectsRes.data.filter((s: any) => s.school === Number(id));
+
+setLevels(schoolLevels);
+setSessions(schoolSessions);
+setTerms(schoolTerms);
+setClasses(schoolClasses);
+setSubjects(schoolSubjects);
     } catch (err) {
       setError('Could not load school details.');
     }
@@ -134,6 +141,7 @@ function SchoolDetail() {
         email: studentEmail,
         password: studentPassword,
         gender: studentGender,
+        school_id: Number(id),
       });
       setStudentUsername(''); setStudentEmail(''); setStudentPassword(''); setStudentGender('');
       setShowStudentForm(false);
@@ -151,6 +159,7 @@ function SchoolDetail() {
         email: teacherEmail,
         password: teacherPassword,
         department: teacherDepartment,
+        school_id: Number(id),
       });
       setTeacherUsername(''); setTeacherEmail(''); setTeacherPassword(''); setTeacherDepartment('');
       setShowTeacherForm(false);
@@ -160,12 +169,31 @@ function SchoolDetail() {
     }
   };
 
+  const handleAddParent = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await apiClient.post('/create-parent/', {
+        username: parentUsername,
+        email: parentEmail,
+        password: parentPassword,
+        student_id: Number(parentStudentId),
+        school_id: Number(id),
+      });
+      setParentUsername(''); setParentEmail(''); setParentPassword(''); setParentStudentId('');
+      setShowParentForm(false);
+      setFormMessage('Parent created and linked successfully.');
+    } catch (err) {
+      setFormMessage('Could not add parent. Check the student ID and try again.');
+    }
+  };
+
   const handleAddLevel = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
       await apiClient.post('/levels/', {
         name: levelName,
         order: Number(levelOrder),
+        school_id: Number(id),
       });
       setLevelName(''); setLevelOrder('');
       setShowLevelForm(false);
@@ -178,7 +206,10 @@ function SchoolDetail() {
   const handleAddSession = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await apiClient.post('/sessions/', { name: sessionName });
+      await apiClient.post('/sessions/', {
+        name: sessionName,
+        school_id: Number(id),
+      });
       setSessionName('');
       setShowSessionForm(false);
       fetchData();
@@ -193,6 +224,7 @@ function SchoolDetail() {
       await apiClient.post('/terms/', {
         name: termName,
         session: Number(termSession),
+        school_id: Number(id),
       });
       setTermName(''); setTermSession('');
       setShowTermForm(false);
@@ -208,6 +240,7 @@ function SchoolDetail() {
       await apiClient.post('/classes/', {
         name: className,
         level: Number(classLevel),
+        school_id: Number(id),
       });
       setClassName(''); setClassLevel('');
       setShowClassForm(false);
@@ -223,6 +256,7 @@ function SchoolDetail() {
       await apiClient.post('/subjects/', {
         name: subjectName,
         code: subjectCode,
+        school_id: Number(id),
       });
       setSubjectName(''); setSubjectCode('');
       setShowSubjectForm(false);
@@ -246,7 +280,6 @@ function SchoolDetail() {
 
         {formMessage && <p className="text-red-600 text-sm mb-4">{formMessage}</p>}
 
-        {/* ACADEMIC LEVELS */}
         <SectionHeader title={`Levels (${levels.length})`} show={showLevelForm} toggle={() => setShowLevelForm(!showLevelForm)} />
         {showLevelForm && (
           <form onSubmit={handleAddLevel} className="bg-gray-50 border rounded-md p-4 mb-4 space-y-3">
@@ -257,7 +290,6 @@ function SchoolDetail() {
         )}
         <SimpleList items={levels.map((l) => `${l.name} (order ${l.order})`)} />
 
-        {/* SESSIONS */}
         <SectionHeader title={`Sessions (${sessions.length})`} show={showSessionForm} toggle={() => setShowSessionForm(!showSessionForm)} />
         {showSessionForm && (
           <form onSubmit={handleAddSession} className="bg-gray-50 border rounded-md p-4 mb-4 space-y-3">
@@ -267,7 +299,6 @@ function SchoolDetail() {
         )}
         <SimpleList items={sessions.map((s) => s.name)} />
 
-        {/* TERMS */}
         <SectionHeader title={`Terms (${terms.length})`} show={showTermForm} toggle={() => setShowTermForm(!showTermForm)} />
         {showTermForm && (
           <form onSubmit={handleAddTerm} className="bg-gray-50 border rounded-md p-4 mb-4 space-y-3">
@@ -281,7 +312,6 @@ function SchoolDetail() {
         )}
         <SimpleList items={terms.map((t) => t.name)} />
 
-        {/* CLASSES */}
         <SectionHeader title={`Classes (${classes.length})`} show={showClassForm} toggle={() => setShowClassForm(!showClassForm)} />
         {showClassForm && (
           <form onSubmit={handleAddClass} className="bg-gray-50 border rounded-md p-4 mb-4 space-y-3">
@@ -295,7 +325,6 @@ function SchoolDetail() {
         )}
         <SimpleList items={classes.map((c) => c.name)} />
 
-        {/* SUBJECTS */}
         <SectionHeader title={`Subjects (${subjects.length})`} show={showSubjectForm} toggle={() => setShowSubjectForm(!showSubjectForm)} />
         {showSubjectForm && (
           <form onSubmit={handleAddSubject} className="bg-gray-50 border rounded-md p-4 mb-4 space-y-3">
@@ -306,7 +335,6 @@ function SchoolDetail() {
         )}
         <SimpleList items={subjects.map((s) => `${s.name} (${s.code})`)} />
 
-        {/* STUDENTS */}
         <SectionHeader title={`Students (${students.length})`} show={showStudentForm} toggle={() => setShowStudentForm(!showStudentForm)} />
         {showStudentForm && (
           <form onSubmit={handleAddStudent} className="bg-gray-50 border rounded-md p-4 mb-4 space-y-3">
@@ -321,9 +349,8 @@ function SchoolDetail() {
             <SaveButton label="Save Student" />
           </form>
         )}
-        <SimpleList items={students.map((s) => `Student #${s.id} — ${s.status}`)} />
+        <SimpleList items={students.map((s) => `${s.username} — ${s.status}`)} />
 
-        {/* TEACHERS */}
         <SectionHeader title={`Teachers (${teachers.length})`} show={showTeacherForm} toggle={() => setShowTeacherForm(!showTeacherForm)} />
         {showTeacherForm && (
           <form onSubmit={handleAddTeacher} className="bg-gray-50 border rounded-md p-4 mb-4 space-y-3">
@@ -335,6 +362,22 @@ function SchoolDetail() {
           </form>
         )}
         <SimpleList items={teachers.map((t) => `Teacher #${t.id} — ${t.department || 'N/A'}`)} />
+
+        <SectionHeader title="Parents" show={showParentForm} toggle={() => setShowParentForm(!showParentForm)} />
+        {showParentForm && (
+          <form onSubmit={handleAddParent} className="bg-gray-50 border rounded-md p-4 mb-4 space-y-3">
+            <input placeholder="Username" value={parentUsername} onChange={(e) => setParentUsername(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm" />
+            <input type="email" placeholder="Email" value={parentEmail} onChange={(e) => setParentEmail(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm" />
+            <input type="password" placeholder="Password" value={parentPassword} onChange={(e) => setParentPassword(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm" />
+            <select value={parentStudentId} onChange={(e) => setParentStudentId(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm">
+              <option value="">-- Select Child (Student) --</option>
+              {students.map((s) => (
+                <option key={s.id} value={s.id}>{s.username}</option>
+              ))}
+            </select>
+            <SaveButton label="Save Parent" />
+          </form>
+        )}
       </div>
     </div>
   );

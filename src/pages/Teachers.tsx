@@ -5,6 +5,7 @@ import apiClient from '../api/client';
 interface Teacher {
   id: number;
   user: number;
+  username: string;
   school: number;
   department: string;
 }
@@ -37,7 +38,7 @@ function Teachers() {
         <ul className="divide-y divide-gray-200">
           {teachers.map((teacher) => (
             <li key={teacher.id} className="py-3 text-sm text-gray-700">
-              Teacher #{teacher.id} — Department:{' '}
+              {teacher.username} — Department:{' '}
               <span className="font-medium">{teacher.department || 'N/A'}</span>
             </li>
           ))}

@@ -4,6 +4,7 @@ import apiClient from '../api/client';
 interface Student {
   id: number;
   status: string;
+  username: string;
 }
 interface ClassOption {
   id: number;
@@ -24,14 +25,12 @@ function TeacherDashboard() {
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [terms, setTerms] = useState<Term[]>([]);
 
-  // Attendance form state
   const [attStudent, setAttStudent] = useState('');
   const [attClass, setAttClass] = useState('');
   const [attDate, setAttDate] = useState('');
   const [attStatus, setAttStatus] = useState('present');
   const [attMessage, setAttMessage] = useState('');
 
-  // Result form state
   const [resStudent, setResStudent] = useState('');
   const [resSubject, setResSubject] = useState('');
   const [resTerm, setResTerm] = useState('');
@@ -101,7 +100,6 @@ function TeacherDashboard() {
       <div className="max-w-2xl mx-auto bg-white p-6 rounded-lg shadow-md space-y-8">
         <h2 className="text-2xl font-semibold text-gray-800">Teacher Dashboard</h2>
 
-        {/* MARK ATTENDANCE */}
         <div>
           <h3 className="text-lg font-medium text-gray-700 mb-3">Mark Attendance</h3>
           <form onSubmit={handleMarkAttendance} className="space-y-3">
@@ -113,7 +111,7 @@ function TeacherDashboard() {
               <option value="">-- Select Student --</option>
               {students.map((s) => (
                 <option key={s.id} value={s.id}>
-                  Student #{s.id}
+                  {s.username}
                 </option>
               ))}
             </select>
@@ -155,7 +153,6 @@ function TeacherDashboard() {
           </form>
         </div>
 
-        {/* ENTER RESULT */}
         <div>
           <h3 className="text-lg font-medium text-gray-700 mb-3">Enter Result</h3>
           <form onSubmit={handleEnterResult} className="space-y-3">
@@ -167,7 +164,7 @@ function TeacherDashboard() {
               <option value="">-- Select Student --</option>
               {students.map((s) => (
                 <option key={s.id} value={s.id}>
-                  Student #{s.id}
+                  {s.username}
                 </option>
               ))}
             </select>
