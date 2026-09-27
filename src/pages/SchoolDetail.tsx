@@ -112,18 +112,19 @@ function SchoolDetail() {
       setSchool(schoolRes.data);
       setStudents(studentsRes.data.filter((s: any) => s.school === Number(id)));
       setTeachers(teachersRes.data.filter((t: any) => t.school === Number(id)));
-     const schoolLevels = levelsRes.data.filter((l: any) => l.school === Number(id));
-const schoolSessions = sessionsRes.data.filter((s: any) => s.school === Number(id));
-const schoolSessionIds = schoolSessions.map((s: any) => s.id);
-const schoolTerms = termsRes.data.filter((t: any) => schoolSessionIds.includes(t.session));
-const schoolClasses = classesRes.data.filter((c: any) => c.school === Number(id));
-const schoolSubjects = subjectsRes.data.filter((s: any) => s.school === Number(id));
 
-setLevels(schoolLevels);
-setSessions(schoolSessions);
-setTerms(schoolTerms);
-setClasses(schoolClasses);
-setSubjects(schoolSubjects);
+      const schoolLevels = levelsRes.data.filter((l: any) => l.school === Number(id));
+      const schoolSessions = sessionsRes.data.filter((s: any) => s.school === Number(id));
+      const schoolSessionIds = schoolSessions.map((s: any) => s.id);
+      const schoolTerms = termsRes.data.filter((t: any) => schoolSessionIds.includes(t.session));
+      const schoolClasses = classesRes.data.filter((c: any) => c.school === Number(id));
+      const schoolSubjects = subjectsRes.data.filter((s: any) => s.school === Number(id));
+
+      setLevels(schoolLevels);
+      setSessions(schoolSessions);
+      setTerms(schoolTerms);
+      setClasses(schoolClasses);
+      setSubjects(schoolSubjects);
     } catch (err) {
       setError('Could not load school details.');
     }
@@ -361,7 +362,7 @@ setSubjects(schoolSubjects);
             <SaveButton label="Save Teacher" />
           </form>
         )}
-        <SimpleList items={teachers.map((t) => `Teacher #${t.id} — ${t.department || 'N/A'}`)} />
+        <SimpleList items={teachers.map((t) => `${t.username} — ${t.department || 'N/A'}`)} />
 
         <SectionHeader title="Parents" show={showParentForm} toggle={() => setShowParentForm(!showParentForm)} />
         {showParentForm && (
