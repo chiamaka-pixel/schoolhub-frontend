@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { School as SchoolIcon, Users, GraduationCap, ArrowRight } from 'lucide-react';
 import apiClient from '../api/client';
 import useCurrentUser from '../hooks/useCurrentUser';
 
@@ -24,84 +25,92 @@ function Dashboard() {
         setError('Could not load schools.');
       }
     };
-
     fetchSchools();
   }, []);
 
   useEffect(() => {
-  if (user?.role === 'teacher') {
-    navigate('/teacher-dashboard');
-  }
-  if (user?.role === 'student') {
-    navigate('/student-dashboard');
-  }
-  if (user?.role === 'parent') {
-    navigate('/parent-dashboard');
-  }
-}, [user]);
-  
+    if (user?.role === 'teacher') navigate('/teacher-dashboard');
+    if (user?.role === 'student') navigate('/student-dashboard');
+    if (user?.role === 'parent') navigate('/parent-dashboard');
+  }, [user]);
+
   if (loading) {
-    return <p className="p-8">Loading...</p>;
+    return <p className="p-8 text-gray-500">Loading...</p>;
   }
 
   return (
-    <div className="min-h-screen bg-gray-100 p-8">
-      <div className="max-w-2xl mx-auto bg-white p-6 rounded-lg shadow-md">
-           <h2 className="text-2xl font-semibold text-gray-800 mb-2">Dashboard</h2>
+    <div className="min-h-screen bg-gradient-to-br from-violet-50 via-white to-indigo-50 p-8">
+      <div className="max-w-3xl mx-auto">
+        <h2 className="text-2xl font-semibold text-gray-800 mb-1">Dashboard</h2>
         <p className="text-sm text-gray-500 mb-6">
-          Logged in as {user?.username} ({user?.role})
+          Logged in as <span className="font-medium">{user?.username}</span>{' '}
+          <span className="text-purple-600">({user?.role})</span>
         </p>
 
         {user?.role === 'school_admin' && user.school_id && (
-          <div className="mb-6">
-            <Link
-              to={`/schools/${user.school_id}`}
-              className="inline-block bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-700 transition"
-            >
-              Manage {user.school_name} →
-            </Link>
-          </div>
+          <Link
+            to={`/schools/${user.school_id}`}
+            className="group flex items-center justify-between bg-white p-5 rounded-2xl shadow-sm border border-purple-100 hover:shadow-md hover:border-purple-300 transition mb-8"
+          >
+            <div className="flex items-center gap-3">
+              <div className="bg-purple-100 p-2.5 rounded-xl">
+                <SchoolIcon className="text-purple-600" size={22} />
+              </div>
+              <div>
+                <p className="text-sm text-gray-500">Manage your school</p>
+                <p className="text-base font-medium text-gray-800">{user.school_name}</p>
+              </div>
+            </div>
+            <ArrowRight className="text-gray-400 group-hover:text-purple-600 group-hover:translate-x-1 transition" size={20} />
+          </Link>
         )}
 
         {user?.role === 'super_admin' && (
           <>
-            <div className="flex gap-4 mb-6">
+            <div className="flex gap-4 mb-8">
               <Link
                 to="/students"
-                className="text-blue-600 hover:text-blue-800 text-sm font-medium"
+                className="flex items-center gap-2 bg-white px-4 py-2.5 rounded-xl shadow-sm border border-purple-100 text-sm font-medium text-gray-700 hover:border-purple-300 transition"
               >
-                View All Students →
+                <Users size={16} className="text-purple-600" />
+                All Students
               </Link>
               <Link
                 to="/teachers"
-                className="text-blue-600 hover:text-blue-800 text-sm font-medium"
+                className="flex items-center gap-2 bg-white px-4 py-2.5 rounded-xl shadow-sm border border-purple-100 text-sm font-medium text-gray-700 hover:border-purple-300 transition"
               >
-                View All Teachers →
+                <GraduationCap size={16} className="text-purple-600" />
+                All Teachers
               </Link>
             </div>
 
             {error && <p className="text-red-600 text-sm mb-4">{error}</p>}
 
-            <h3 className="text-lg font-medium text-gray-700 mb-2">
+            <h3 className="text-sm font-medium text-gray-500 uppercase tracking-wide mb-3">
               All Schools
             </h3>
-            <ul className="divide-y divide-gray-200">
+            <div className="space-y-3">
               {schools.map((school) => (
-                <li key={school.id} className="py-3 text-sm text-gray-700">
-                  <Link
-                    to={`/schools/${school.id}`}
-                    className="font-medium text-blue-600 hover:underline"
-                  >
-                    {school.name}
-                  </Link>{' '}
-                  — {school.school_type}
-                </li>
+                <Link
+                  key={school.id}
+                  to={`/schools/${school.id}`}
+                  className="group flex items-center justify-between bg-white p-4 rounded-xl shadow-sm border border-purple-100 hover:shadow-md hover:border-purple-300 transition"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="bg-purple-100 p-2 rounded-lg">
+                      <SchoolIcon className="text-purple-600" size={18} />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-gray-800">{school.name}</p>
+                      <p className="text-xs text-gray-500 capitalize">{school.school_type}</p>
+                    </div>
+                  </div>
+                  <ArrowRight className="text-gray-400 group-hover:text-purple-600 group-hover:translate-x-1 transition" size={18} />
+                </Link>
               ))}
-            </ul>
+            </div>
           </>
         )}
-
-       
       </div>
     </div>
   );
