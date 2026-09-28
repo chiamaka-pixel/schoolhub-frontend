@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import apiClient from '../api/client';
+import Card from '../components/Card';
+import PageHeader from '../components/PageHeader';
 
 interface Teacher {
   id: number;
@@ -28,21 +29,20 @@ function Teachers() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gray-100 p-8">
-      <div className="max-w-2xl mx-auto bg-white p-6 rounded-lg shadow-md">
-        <Link to="/dashboard" className="text-gray-500 hover:text-blue-600 text-sm">
-          ← Back to Dashboard
-        </Link>
-        <h2 className="text-2xl font-semibold text-gray-800 mt-2 mb-4">Teachers</h2>
-        {error && <p className="text-red-600 text-sm mb-4">{error}</p>}
-        <ul className="divide-y divide-gray-200">
-          {teachers.map((teacher) => (
-            <li key={teacher.id} className="py-3 text-sm text-gray-700">
-              {teacher.username} — Department:{' '}
-              <span className="font-medium">{teacher.department || 'N/A'}</span>
-            </li>
-          ))}
-        </ul>
+    <div className="min-h-screen bg-gradient-to-br from-violet-50 via-white to-indigo-50 p-8">
+      <div className="max-w-2xl mx-auto">
+        <PageHeader title="Teachers" backTo="/dashboard" />
+        <Card>
+          {error && <p className="text-red-600 text-sm mb-4">{error}</p>}
+          <ul className="divide-y divide-gray-100">
+            {teachers.map((teacher) => (
+              <li key={teacher.id} className="py-3 text-sm text-gray-700 flex justify-between">
+                <span className="font-medium">{teacher.username}</span>
+                <span className="text-gray-500">{teacher.department || 'N/A'}</span>
+              </li>
+            ))}
+          </ul>
+        </Card>
       </div>
     </div>
   );

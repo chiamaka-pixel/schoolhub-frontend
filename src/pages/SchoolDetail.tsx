@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import apiClient from '../api/client';
+import Card from '../components/Card';
+import PageHeader from '../components/PageHeader';
 
 interface School {
   id: number;
@@ -270,115 +272,115 @@ function SchoolDetail() {
   if (error) return <p className="text-red-600 p-8">{error}</p>;
   if (!school) return <p className="p-8">Loading...</p>;
 
+  const fieldClass =
+    'w-full border border-gray-200 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-400 focus:border-transparent transition';
+
   return (
-    <div className="min-h-screen bg-gray-100 p-8">
-      <div className="max-w-2xl mx-auto bg-white p-6 rounded-lg shadow-md">
-        <Link to="/dashboard" className="text-gray-500 hover:text-blue-600 text-sm">
-          ← Back to Dashboard
-        </Link>
-        <h2 className="text-2xl font-semibold text-gray-800 mt-2 mb-1">{school.name}</h2>
-        <p className="text-sm text-gray-500 mb-6">{school.school_type}</p>
+    <div className="min-h-screen bg-gradient-to-br from-violet-50 via-white to-indigo-50 p-8">
+      <div className="max-w-2xl mx-auto">
+        <PageHeader title={school.name} subtitle={school.school_type} backTo="/dashboard" />
+        <Card>
+          {formMessage && <p className="text-red-600 text-sm mb-4">{formMessage}</p>}
 
-        {formMessage && <p className="text-red-600 text-sm mb-4">{formMessage}</p>}
+          <SectionHeader title={`Levels (${levels.length})`} show={showLevelForm} toggle={() => setShowLevelForm(!showLevelForm)} />
+          {showLevelForm && (
+            <form onSubmit={handleAddLevel} className="bg-gray-50 border rounded-md p-4 mb-4 space-y-3">
+              <input placeholder="Level name (e.g. SS 2)" value={levelName} onChange={(e) => setLevelName(e.target.value)} className={fieldClass} />
+              <input type="number" placeholder="Order (e.g. 1)" value={levelOrder} onChange={(e) => setLevelOrder(e.target.value)} className={fieldClass} />
+              <SaveButton label="Save Level" />
+            </form>
+          )}
+          <SimpleList items={levels.map((l) => `${l.name} (order ${l.order})`)} />
 
-        <SectionHeader title={`Levels (${levels.length})`} show={showLevelForm} toggle={() => setShowLevelForm(!showLevelForm)} />
-        {showLevelForm && (
-          <form onSubmit={handleAddLevel} className="bg-gray-50 border rounded-md p-4 mb-4 space-y-3">
-            <input placeholder="Level name (e.g. SS 2)" value={levelName} onChange={(e) => setLevelName(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm" />
-            <input type="number" placeholder="Order (e.g. 1)" value={levelOrder} onChange={(e) => setLevelOrder(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm" />
-            <SaveButton label="Save Level" />
-          </form>
-        )}
-        <SimpleList items={levels.map((l) => `${l.name} (order ${l.order})`)} />
+          <SectionHeader title={`Sessions (${sessions.length})`} show={showSessionForm} toggle={() => setShowSessionForm(!showSessionForm)} />
+          {showSessionForm && (
+            <form onSubmit={handleAddSession} className="bg-gray-50 border rounded-md p-4 mb-4 space-y-3">
+              <input placeholder="Session name (e.g. 2026/2027)" value={sessionName} onChange={(e) => setSessionName(e.target.value)} className={fieldClass} />
+              <SaveButton label="Save Session" />
+            </form>
+          )}
+          <SimpleList items={sessions.map((s) => s.name)} />
 
-        <SectionHeader title={`Sessions (${sessions.length})`} show={showSessionForm} toggle={() => setShowSessionForm(!showSessionForm)} />
-        {showSessionForm && (
-          <form onSubmit={handleAddSession} className="bg-gray-50 border rounded-md p-4 mb-4 space-y-3">
-            <input placeholder="Session name (e.g. 2026/2027)" value={sessionName} onChange={(e) => setSessionName(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm" />
-            <SaveButton label="Save Session" />
-          </form>
-        )}
-        <SimpleList items={sessions.map((s) => s.name)} />
+          <SectionHeader title={`Terms (${terms.length})`} show={showTermForm} toggle={() => setShowTermForm(!showTermForm)} />
+          {showTermForm && (
+            <form onSubmit={handleAddTerm} className="bg-gray-50 border rounded-md p-4 mb-4 space-y-3">
+              <input placeholder="Term name (e.g. First Term)" value={termName} onChange={(e) => setTermName(e.target.value)} className={fieldClass} />
+              <select value={termSession} onChange={(e) => setTermSession(e.target.value)} className={fieldClass}>
+                <option value="">-- Select Session --</option>
+                {sessions.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+              </select>
+              <SaveButton label="Save Term" />
+            </form>
+          )}
+          <SimpleList items={terms.map((t) => t.name)} />
 
-        <SectionHeader title={`Terms (${terms.length})`} show={showTermForm} toggle={() => setShowTermForm(!showTermForm)} />
-        {showTermForm && (
-          <form onSubmit={handleAddTerm} className="bg-gray-50 border rounded-md p-4 mb-4 space-y-3">
-            <input placeholder="Term name (e.g. First Term)" value={termName} onChange={(e) => setTermName(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm" />
-            <select value={termSession} onChange={(e) => setTermSession(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm">
-              <option value="">-- Select Session --</option>
-              {sessions.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-            </select>
-            <SaveButton label="Save Term" />
-          </form>
-        )}
-        <SimpleList items={terms.map((t) => t.name)} />
+          <SectionHeader title={`Classes (${classes.length})`} show={showClassForm} toggle={() => setShowClassForm(!showClassForm)} />
+          {showClassForm && (
+            <form onSubmit={handleAddClass} className="bg-gray-50 border rounded-md p-4 mb-4 space-y-3">
+              <input placeholder="Class name (e.g. SS 2 Gold)" value={className} onChange={(e) => setClassName(e.target.value)} className={fieldClass} />
+              <select value={classLevel} onChange={(e) => setClassLevel(e.target.value)} className={fieldClass}>
+                <option value="">-- Select Level --</option>
+                {levels.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+              </select>
+              <SaveButton label="Save Class" />
+            </form>
+          )}
+          <SimpleList items={classes.map((c) => c.name)} />
 
-        <SectionHeader title={`Classes (${classes.length})`} show={showClassForm} toggle={() => setShowClassForm(!showClassForm)} />
-        {showClassForm && (
-          <form onSubmit={handleAddClass} className="bg-gray-50 border rounded-md p-4 mb-4 space-y-3">
-            <input placeholder="Class name (e.g. SS 2 Gold)" value={className} onChange={(e) => setClassName(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm" />
-            <select value={classLevel} onChange={(e) => setClassLevel(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm">
-              <option value="">-- Select Level --</option>
-              {levels.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
-            </select>
-            <SaveButton label="Save Class" />
-          </form>
-        )}
-        <SimpleList items={classes.map((c) => c.name)} />
+          <SectionHeader title={`Subjects (${subjects.length})`} show={showSubjectForm} toggle={() => setShowSubjectForm(!showSubjectForm)} />
+          {showSubjectForm && (
+            <form onSubmit={handleAddSubject} className="bg-gray-50 border rounded-md p-4 mb-4 space-y-3">
+              <input placeholder="Subject name" value={subjectName} onChange={(e) => setSubjectName(e.target.value)} className={fieldClass} />
+              <input placeholder="Subject code" value={subjectCode} onChange={(e) => setSubjectCode(e.target.value)} className={fieldClass} />
+              <SaveButton label="Save Subject" />
+            </form>
+          )}
+          <SimpleList items={subjects.map((s) => `${s.name} (${s.code})`)} />
 
-        <SectionHeader title={`Subjects (${subjects.length})`} show={showSubjectForm} toggle={() => setShowSubjectForm(!showSubjectForm)} />
-        {showSubjectForm && (
-          <form onSubmit={handleAddSubject} className="bg-gray-50 border rounded-md p-4 mb-4 space-y-3">
-            <input placeholder="Subject name" value={subjectName} onChange={(e) => setSubjectName(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm" />
-            <input placeholder="Subject code" value={subjectCode} onChange={(e) => setSubjectCode(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm" />
-            <SaveButton label="Save Subject" />
-          </form>
-        )}
-        <SimpleList items={subjects.map((s) => `${s.name} (${s.code})`)} />
+          <SectionHeader title={`Students (${students.length})`} show={showStudentForm} toggle={() => setShowStudentForm(!showStudentForm)} />
+          {showStudentForm && (
+            <form onSubmit={handleAddStudent} className="bg-gray-50 border rounded-md p-4 mb-4 space-y-3">
+              <input placeholder="Username" value={studentUsername} onChange={(e) => setStudentUsername(e.target.value)} className={fieldClass} />
+              <input type="email" placeholder="Email" value={studentEmail} onChange={(e) => setStudentEmail(e.target.value)} className={fieldClass} />
+              <input type="password" placeholder="Password" value={studentPassword} onChange={(e) => setStudentPassword(e.target.value)} className={fieldClass} />
+              <select value={studentGender} onChange={(e) => setStudentGender(e.target.value)} className={fieldClass}>
+                <option value="">-- Select Gender --</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+              </select>
+              <SaveButton label="Save Student" />
+            </form>
+          )}
+          <SimpleList items={students.map((s) => `${s.username} — ${s.status}`)} />
 
-        <SectionHeader title={`Students (${students.length})`} show={showStudentForm} toggle={() => setShowStudentForm(!showStudentForm)} />
-        {showStudentForm && (
-          <form onSubmit={handleAddStudent} className="bg-gray-50 border rounded-md p-4 mb-4 space-y-3">
-            <input placeholder="Username" value={studentUsername} onChange={(e) => setStudentUsername(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm" />
-            <input type="email" placeholder="Email" value={studentEmail} onChange={(e) => setStudentEmail(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm" />
-            <input type="password" placeholder="Password" value={studentPassword} onChange={(e) => setStudentPassword(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm" />
-            <select value={studentGender} onChange={(e) => setStudentGender(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm">
-              <option value="">-- Select Gender --</option>
-              <option value="male">Male</option>
-              <option value="female">Female</option>
-            </select>
-            <SaveButton label="Save Student" />
-          </form>
-        )}
-        <SimpleList items={students.map((s) => `${s.username} — ${s.status}`)} />
+          <SectionHeader title={`Teachers (${teachers.length})`} show={showTeacherForm} toggle={() => setShowTeacherForm(!showTeacherForm)} />
+          {showTeacherForm && (
+            <form onSubmit={handleAddTeacher} className="bg-gray-50 border rounded-md p-4 mb-4 space-y-3">
+              <input placeholder="Username" value={teacherUsername} onChange={(e) => setTeacherUsername(e.target.value)} className={fieldClass} />
+              <input type="email" placeholder="Email" value={teacherEmail} onChange={(e) => setTeacherEmail(e.target.value)} className={fieldClass} />
+              <input type="password" placeholder="Password" value={teacherPassword} onChange={(e) => setTeacherPassword(e.target.value)} className={fieldClass} />
+              <input placeholder="Department" value={teacherDepartment} onChange={(e) => setTeacherDepartment(e.target.value)} className={fieldClass} />
+              <SaveButton label="Save Teacher" />
+            </form>
+          )}
+          <SimpleList items={teachers.map((t) => `${t.username} — ${t.department || 'N/A'}`)} />
 
-        <SectionHeader title={`Teachers (${teachers.length})`} show={showTeacherForm} toggle={() => setShowTeacherForm(!showTeacherForm)} />
-        {showTeacherForm && (
-          <form onSubmit={handleAddTeacher} className="bg-gray-50 border rounded-md p-4 mb-4 space-y-3">
-            <input placeholder="Username" value={teacherUsername} onChange={(e) => setTeacherUsername(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm" />
-            <input type="email" placeholder="Email" value={teacherEmail} onChange={(e) => setTeacherEmail(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm" />
-            <input type="password" placeholder="Password" value={teacherPassword} onChange={(e) => setTeacherPassword(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm" />
-            <input placeholder="Department" value={teacherDepartment} onChange={(e) => setTeacherDepartment(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm" />
-            <SaveButton label="Save Teacher" />
-          </form>
-        )}
-        <SimpleList items={teachers.map((t) => `${t.username} — ${t.department || 'N/A'}`)} />
-
-        <SectionHeader title="Parents" show={showParentForm} toggle={() => setShowParentForm(!showParentForm)} />
-        {showParentForm && (
-          <form onSubmit={handleAddParent} className="bg-gray-50 border rounded-md p-4 mb-4 space-y-3">
-            <input placeholder="Username" value={parentUsername} onChange={(e) => setParentUsername(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm" />
-            <input type="email" placeholder="Email" value={parentEmail} onChange={(e) => setParentEmail(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm" />
-            <input type="password" placeholder="Password" value={parentPassword} onChange={(e) => setParentPassword(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm" />
-            <select value={parentStudentId} onChange={(e) => setParentStudentId(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm">
-              <option value="">-- Select Child (Student) --</option>
-              {students.map((s) => (
-                <option key={s.id} value={s.id}>{s.username}</option>
-              ))}
-            </select>
-            <SaveButton label="Save Parent" />
-          </form>
-        )}
+          <SectionHeader title="Parents" show={showParentForm} toggle={() => setShowParentForm(!showParentForm)} />
+          {showParentForm && (
+            <form onSubmit={handleAddParent} className="bg-gray-50 border rounded-md p-4 mb-4 space-y-3">
+              <input placeholder="Username" value={parentUsername} onChange={(e) => setParentUsername(e.target.value)} className={fieldClass} />
+              <input type="email" placeholder="Email" value={parentEmail} onChange={(e) => setParentEmail(e.target.value)} className={fieldClass} />
+              <input type="password" placeholder="Password" value={parentPassword} onChange={(e) => setParentPassword(e.target.value)} className={fieldClass} />
+              <select value={parentStudentId} onChange={(e) => setParentStudentId(e.target.value)} className={fieldClass}>
+                <option value="">-- Select Child (Student) --</option>
+                {students.map((s) => (
+                  <option key={s.id} value={s.id}>{s.username}</option>
+                ))}
+              </select>
+              <SaveButton label="Save Parent" />
+            </form>
+          )}
+        </Card>
       </div>
     </div>
   );
@@ -388,7 +390,7 @@ function SectionHeader({ title, show, toggle }: { title: string; show: boolean; 
   return (
     <div className="flex justify-between items-center mb-2 mt-6">
       <h3 className="text-lg font-medium text-gray-700">{title}</h3>
-      <button onClick={toggle} className="bg-blue-600 text-white px-3 py-1.5 rounded-md text-sm font-medium hover:bg-blue-700 transition">
+      <button onClick={toggle} className="bg-violet-600 text-white px-3 py-1.5 rounded-md text-sm font-medium hover:bg-violet-700 transition">
         {show ? 'Cancel' : '+ Add'}
       </button>
     </div>
@@ -397,7 +399,7 @@ function SectionHeader({ title, show, toggle }: { title: string; show: boolean; 
 
 function SaveButton({ label }: { label: string }) {
   return (
-    <button type="submit" className="bg-green-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-green-700 transition">
+    <button type="submit" className="bg-violet-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-violet-700 transition">
       {label}
     </button>
   );
@@ -406,7 +408,7 @@ function SaveButton({ label }: { label: string }) {
 function SimpleList({ items }: { items: string[] }) {
   if (items.length === 0) return <p className="text-sm text-gray-500 mb-2">None yet.</p>;
   return (
-    <ul className="divide-y divide-gray-200 mb-2">
+    <ul className="divide-y divide-gray-100 mb-2">
       {items.map((item, i) => (
         <li key={i} className="py-2 text-sm text-gray-700">{item}</li>
       ))}

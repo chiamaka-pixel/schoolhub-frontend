@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import apiClient from '../api/client';
+import Card from '../components/Card';
+import PageHeader from '../components/PageHeader';
 
 interface Student {
   id: number;
@@ -95,126 +97,133 @@ function TeacherDashboard() {
     }
   };
 
+  const fieldClass =
+    'w-full border border-gray-200 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-400 focus:border-transparent transition';
+
   return (
-    <div className="min-h-screen bg-gray-100 p-8">
-      <div className="max-w-2xl mx-auto bg-white p-6 rounded-lg shadow-md space-y-8">
-        <h2 className="text-2xl font-semibold text-gray-800">Teacher Dashboard</h2>
+    <div className="min-h-screen bg-gradient-to-br from-violet-50 via-white to-indigo-50 p-8">
+      <div className="max-w-2xl mx-auto">
+                 <PageHeader title="Teacher Dashboard" />        
+                 
+                 <Card>
+          <div className="space-y-8">
+            <div>
+              <h3 className="text-lg font-medium text-gray-700 mb-3">Mark Attendance</h3>
+              <form onSubmit={handleMarkAttendance} className="space-y-3">
+                <select
+                  value={attStudent}
+                  onChange={(e) => setAttStudent(e.target.value)}
+                  className={fieldClass}
+                >
+                  <option value="">-- Select Student --</option>
+                  {students.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.username}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  value={attClass}
+                  onChange={(e) => setAttClass(e.target.value)}
+                  className={fieldClass}
+                >
+                  <option value="">-- Select Class --</option>
+                  {classes.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+                <input
+                  type="date"
+                  value={attDate}
+                  onChange={(e) => setAttDate(e.target.value)}
+                  className={fieldClass}
+                />
+                <select
+                  value={attStatus}
+                  onChange={(e) => setAttStatus(e.target.value)}
+                  className={fieldClass}
+                >
+                  <option value="present">Present</option>
+                  <option value="absent">Absent</option>
+                  <option value="late">Late</option>
+                  <option value="excused">Excused</option>
+                </select>
+                {attMessage && <p className="text-sm text-gray-600">{attMessage}</p>}
+                <button
+                  type="submit"
+                  className="bg-violet-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-violet-700 transition"
+                >
+                  Save Attendance
+                </button>
+              </form>
+            </div>
 
-        <div>
-          <h3 className="text-lg font-medium text-gray-700 mb-3">Mark Attendance</h3>
-          <form onSubmit={handleMarkAttendance} className="space-y-3">
-            <select
-              value={attStudent}
-              onChange={(e) => setAttStudent(e.target.value)}
-              className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"
-            >
-              <option value="">-- Select Student --</option>
-              {students.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.username}
-                </option>
-              ))}
-            </select>
-            <select
-              value={attClass}
-              onChange={(e) => setAttClass(e.target.value)}
-              className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"
-            >
-              <option value="">-- Select Class --</option>
-              {classes.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-            <input
-              type="date"
-              value={attDate}
-              onChange={(e) => setAttDate(e.target.value)}
-              className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"
-            />
-            <select
-              value={attStatus}
-              onChange={(e) => setAttStatus(e.target.value)}
-              className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"
-            >
-              <option value="present">Present</option>
-              <option value="absent">Absent</option>
-              <option value="late">Late</option>
-              <option value="excused">Excused</option>
-            </select>
-            {attMessage && <p className="text-sm text-gray-600">{attMessage}</p>}
-            <button
-              type="submit"
-              className="bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-700 transition"
-            >
-              Save Attendance
-            </button>
-          </form>
-        </div>
-
-        <div>
-          <h3 className="text-lg font-medium text-gray-700 mb-3">Enter Result</h3>
-          <form onSubmit={handleEnterResult} className="space-y-3">
-            <select
-              value={resStudent}
-              onChange={(e) => setResStudent(e.target.value)}
-              className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"
-            >
-              <option value="">-- Select Student --</option>
-              {students.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.username}
-                </option>
-              ))}
-            </select>
-            <select
-              value={resSubject}
-              onChange={(e) => setResSubject(e.target.value)}
-              className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"
-            >
-              <option value="">-- Select Subject --</option>
-              {subjects.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
-            <select
-              value={resTerm}
-              onChange={(e) => setResTerm(e.target.value)}
-              className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"
-            >
-              <option value="">-- Select Term --</option>
-              {terms.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name}
-                </option>
-              ))}
-            </select>
-            <input
-              type="number"
-              placeholder="CA Score"
-              value={resCA}
-              onChange={(e) => setResCA(e.target.value)}
-              className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"
-            />
-            <input
-              type="number"
-              placeholder="Exam Score"
-              value={resExam}
-              onChange={(e) => setResExam(e.target.value)}
-              className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"
-            />
-            {resMessage && <p className="text-sm text-gray-600">{resMessage}</p>}
-            <button
-              type="submit"
-              className="bg-green-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-green-700 transition"
-            >
-              Save Result
-            </button>
-          </form>
-        </div>
+            <div>
+              <h3 className="text-lg font-medium text-gray-700 mb-3">Enter Result</h3>
+              <form onSubmit={handleEnterResult} className="space-y-3">
+                <select
+                  value={resStudent}
+                  onChange={(e) => setResStudent(e.target.value)}
+                  className={fieldClass}
+                >
+                  <option value="">-- Select Student --</option>
+                  {students.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.username}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  value={resSubject}
+                  onChange={(e) => setResSubject(e.target.value)}
+                  className={fieldClass}
+                >
+                  <option value="">-- Select Subject --</option>
+                  {subjects.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  value={resTerm}
+                  onChange={(e) => setResTerm(e.target.value)}
+                  className={fieldClass}
+                >
+                  <option value="">-- Select Term --</option>
+                  {terms.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.name}
+                    </option>
+                  ))}
+                </select>
+                <input
+                  type="number"
+                  placeholder="CA Score"
+                  value={resCA}
+                  onChange={(e) => setResCA(e.target.value)}
+                  className={fieldClass}
+                />
+                <input
+                  type="number"
+                  placeholder="Exam Score"
+                  value={resExam}
+                  onChange={(e) => setResExam(e.target.value)}
+                  className={fieldClass}
+                />
+                {resMessage && <p className="text-sm text-gray-600">{resMessage}</p>}
+                <button
+                  type="submit"
+                  className="bg-violet-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-violet-700 transition"
+                >
+                  Save Result
+                </button>
+              </form>
+            </div>
+          </div>
+        </Card>
       </div>
     </div>
   );
