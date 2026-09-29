@@ -8,6 +8,7 @@ interface School {
   id: number;
   name: string;
   school_type: string;
+  logo: string | null;
 }
 interface Student {
   id: number;
@@ -95,6 +96,8 @@ function SchoolDetail() {
   const [subjectCode, setSubjectCode] = useState('');
 
   const [formMessage, setFormMessage] = useState('');
+  const [logoFile, setLogoFile] = useState<File | null>(null);
+  const [logoMessage, setLogoMessage] = useState('');
 
   const fetchData = async () => {
     try {
@@ -269,6 +272,29 @@ function SchoolDetail() {
     }
   };
 
+  const handleLogoUpload = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!logoFile) {
+      setLogoMessage('Please choose an image first.');
+      return;
+    }
+    setLogoMessage('');
+
+    const formData = new FormData();
+    formData.append('logo', logoFile);
+
+    try {
+      await apiClient.patch(`/schools/${id}/`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      setLogoMessage('Logo uploaded successfully.');
+      setLogoFile(null);
+      fetchData();
+    } catch (err) {
+      setLogoMessage('Could not upload logo.');
+    }
+  };
+
   if (error) return <p className="text-red-600 p-8">{error}</p>;
   if (!school) return <p className="p-8">Loading...</p>;
 
@@ -279,6 +305,29 @@ function SchoolDetail() {
     <div className="min-h-screen bg-gradient-to-br from-violet-50 via-white to-indigo-50 p-8">
       <div className="max-w-2xl mx-auto">
         <PageHeader title={school.name} subtitle={school.school_type} backTo="/dashboard" />
+
+        <Card className="mb-6">
+          <h3 className="text-sm font-medium text-gray-700 mb-2">School Logo</h3>
+          {school.logo && (
+            <img src={school.logo} alt="Current logo" className="w-16 h-16 rounded-lg object-cover mb-3" />
+          )}
+          <form onSubmit={handleLogoUpload} className="flex items-center gap-3">
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(e) => setLogoFile(e.target.files?.[0] || null)}
+              className="text-sm"
+            />
+            <button
+              type="submit"
+              className="bg-violet-600 text-white px-3 py-1.5 rounded-md text-sm font-medium hover:bg-violet-700 transition"
+            >
+              Upload
+            </button>
+          </form>
+          {logoMessage && <p className="text-sm text-gray-600 mt-2">{logoMessage}</p>}
+        </Card>
+
         <Card>
           {formMessage && <p className="text-red-600 text-sm mb-4">{formMessage}</p>}
 
