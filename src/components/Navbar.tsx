@@ -14,9 +14,17 @@ function Navbar() {
   return (
     <nav className="bg-white/80 backdrop-blur-sm border-b border-purple-100 px-6 py-3 flex justify-between items-center sticky top-0 z-20">
       <Link to="/dashboard" className="flex items-center gap-2">
-        <div className="bg-purple-600 p-1.5 rounded-lg">
-          <GraduationCap className="text-white" size={18} />
-        </div>
+        {user?.school_logo ? (
+          <img
+            src={user.school_logo}
+            alt={user.school_name || 'School logo'}
+            className="w-7 h-7 rounded-lg object-cover"
+          />
+        ) : (
+          <div className="bg-purple-600 p-1.5 rounded-lg">
+            <GraduationCap className="text-white" size={18} />
+          </div>
+        )}
         <span className="text-lg font-semibold text-gray-800">SchoolHub</span>
       </Link>
       <div className="flex items-center gap-4">

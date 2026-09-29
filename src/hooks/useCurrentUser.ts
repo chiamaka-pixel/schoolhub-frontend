@@ -7,6 +7,7 @@ interface CurrentUser {
   role: string;
   school_id: number | null;
   school_name: string | null;
+  school_logo: string | null;
 }
 
 function useCurrentUser() {
