@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import apiClient from '../api/client';
 import Card from '../components/Card';
 import PageHeader from '../components/PageHeader';
+import Announcements from '../components/Announcements';
 
 interface School {
   id: number;
@@ -326,6 +327,10 @@ function SchoolDetail() {
             </button>
           </form>
           {logoMessage && <p className="text-sm text-gray-600 mt-2">{logoMessage}</p>}
+        </Card>
+
+        <Card className="mb-6">
+          <Announcements schoolId={Number(id)} canPost />
         </Card>
 
         <Card>

@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { School as SchoolIcon, Users, GraduationCap, ArrowRight } from 'lucide-react';
 import apiClient from '../api/client';
 import useCurrentUser from '../hooks/useCurrentUser';
+import Announcements from '../components/Announcements';
 
 interface School {
   id: number;
@@ -108,6 +109,10 @@ function Dashboard() {
                   <ArrowRight className="text-gray-400 group-hover:text-purple-600 group-hover:translate-x-1 transition" size={18} />
                 </Link>
               ))}
+            </div>
+
+            <div className="mt-8">
+              <Announcements />
             </div>
           </>
         )}
