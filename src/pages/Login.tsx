@@ -87,6 +87,11 @@ function Login() {
           >
             Log In
           </button>
+          <p className="text-center text-sm">
+         <Link to="/forgot-password" className="text-purple-600 hover:underline">
+          Forgot password?
+        </Link>
+         </p>
         </form>
         <p className="text-center text-sm text-gray-500 mt-4">
           New school?{' '}
