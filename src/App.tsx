@@ -6,6 +6,7 @@ import Teachers from './pages/Teachers';
 import RegisterSchool from './pages/RegisterSchool';
 import SchoolDetail from './pages/SchoolDetail';
 import TeacherDashboard from './pages/TeacherDashboard';
+import TimetablePage from './pages/TimetablePage';
 import ProtectedRoute from './components/ProtectedRoute';
 import StudentDashboard from './pages/StudentDashboard';
 import ParentDashboard from './pages/ParentDashboard';
@@ -63,6 +64,14 @@ function App() {
           element={
             <ProtectedRoute>
               <TeacherDashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/timetable"
+          element={
+            <ProtectedRoute>
+              <TimetablePage />
             </ProtectedRoute>
           }
         />
