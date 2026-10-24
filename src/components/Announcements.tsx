@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Megaphone } from 'lucide-react';
 import apiClient from '../api/client';
+import Button from './Button';
+import EmptyState from './EmptyState';
+import Toast, { useToast } from './Toast';
+import { TextField, TextareaField } from './Controls';
 
 interface Announcement {
   id: number;
@@ -20,7 +24,7 @@ function Announcements({ schoolId, canPost = false }: AnnouncementsProps) {
   const [title, setTitle] = useState('');
   const [message, setMessage] = useState('');
   const [showForm, setShowForm] = useState(false);
-  const [error, setError] = useState('');
+  const [toast, showToast] = useToast();
 
   const fetchAnnouncements = async () => {
     try {
@@ -30,7 +34,7 @@ function Announcements({ schoolId, canPost = false }: AnnouncementsProps) {
         : response.data;
       setAnnouncements(filtered);
     } catch (err) {
-      setError('Could not load announcements.');
+      showToast('Could not load announcements.');
     }
   };
 
@@ -49,73 +53,59 @@ function Announcements({ schoolId, canPost = false }: AnnouncementsProps) {
       setTitle('');
       setMessage('');
       setShowForm(false);
+      showToast('Announcement posted.');
       fetchAnnouncements();
     } catch (err) {
-      setError('Could not post announcement.');
+      showToast('Could not post announcement.');
     }
   };
 
-  const fieldClass =
-    'w-full border border-gray-200 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-400 focus:border-transparent transition';
-
   return (
-    <div>
-      <div className="flex justify-between items-center mb-3">
-        <h3 className="text-sm font-medium text-gray-500 uppercase tracking-wide flex items-center gap-1.5">
-          <Megaphone size={14} className="text-purple-600" />
+    <div className="flex flex-col gap-3.5">
+      <div className="flex items-center justify-between gap-3">
+        <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.1em] text-muted">
+          <Megaphone size={15} strokeWidth={1.8} aria-hidden className="text-red" />
           Announcements
-        </h3>
+        </p>
         {canPost && (
-          <button
-            onClick={() => setShowForm(!showForm)}
-            className="text-xs bg-violet-600 text-white px-2.5 py-1 rounded-md font-medium hover:bg-violet-700 transition"
-          >
-            {showForm ? 'Cancel' : '+ New'}
-          </button>
+          <Button size="sm" onClick={() => setShowForm(!showForm)} aria-expanded={showForm}>
+            {showForm ? 'Cancel' : 'New post'}
+          </Button>
         )}
       </div>
 
       {showForm && (
-        <form onSubmit={handlePost} className="bg-gray-50 border rounded-md p-3 mb-3 space-y-2">
-          <input
-            placeholder="Title"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            className={fieldClass}
-          />
-          <textarea
-            placeholder="Message"
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            className={fieldClass}
-            rows={3}
-          />
-          <button
-            type="submit"
-            className="bg-violet-600 text-white px-3 py-1.5 rounded-md text-sm font-medium hover:bg-violet-700 transition"
-          >
-            Post
-          </button>
+        <form onSubmit={handlePost} className="flex flex-col gap-3 rounded-panel bg-[#faf8f5] p-4">
+          <TextField id="ann-title" label="Title" value={title} onChange={(e) => setTitle(e.target.value)} required />
+          <TextareaField id="ann-message" label="Message" value={message} onChange={(e) => setMessage(e.target.value)} rows={3} required />
+          <div className="flex gap-2.5">
+            <Button type="submit" variant="red" size="sm">Post</Button>
+            <Button type="button" size="sm" onClick={() => setShowForm(false)}>Cancel</Button>
+          </div>
         </form>
       )}
 
-      {error && <p className="text-red-600 text-sm">{error}</p>}
+      <ul className="flex flex-col gap-2.5">
+        {announcements.map((a) => (
+          <li key={a.id} className="rounded-panel border border-line bg-white p-3.5 transition-colors duration-150 hover:border-[#4a4a52]">
+            <p className="font-semibold text-[14.5px]">{a.title}</p>
+            <p className="mt-0.5 text-[13.5px] text-muted">{a.message}</p>
+            <p className="mt-1.5 text-[12px] text-muted">
+              {a.created_by_username} · {new Date(a.created_at).toLocaleDateString()}
+            </p>
+          </li>
+        ))}
+      </ul>
 
-      {announcements.length === 0 ? (
-        <p className="text-sm text-gray-500">No announcements yet.</p>
-      ) : (
-        <ul className="space-y-3">
-          {announcements.map((a) => (
-            <li key={a.id} className="border border-purple-100 rounded-lg p-3 bg-white">
-              <p className="text-sm font-medium text-gray-800">{a.title}</p>
-              <p className="text-sm text-gray-600 mt-0.5">{a.message}</p>
-              <p className="text-xs text-gray-400 mt-1">
-                {a.created_by_username} · {new Date(a.created_at).toLocaleDateString()}
-              </p>
-            </li>
-          ))}
-        </ul>
+      {announcements.length === 0 && (
+        <EmptyState
+          icon={Megaphone}
+          title="No announcements yet"
+          hint={canPost ? 'Use the button above to post the first update.' : 'School updates will appear here.'}
+        />
       )}
+
+      <Toast message={toast} />
     </div>
   );
 }

@@ -1,14 +1,30 @@
+import { useState } from 'react';
 import type { ComponentType, ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Bell, BookOpen, Calendar, LayoutDashboard, LogOut, Search, Users } from 'lucide-react';
+import {
+  Bell, Building2, Calendar, ChevronDown, LayoutDashboard, LogOut,
+  Search, Users, UserSquare,
+} from 'lucide-react';
 import useCurrentUser from '../hooks/useCurrentUser';
 
-type Icon = ComponentType<{ size?: number; strokeWidth?: number; className?: string; 'aria-hidden'?: boolean }>;
+type Icon = ComponentType<{ size?: number; strokeWidth?: number; 'aria-hidden'?: boolean }>;
 
-interface NavItem {
+interface SubNavItem {
   to: string;
   label: string;
   icon: Icon;
+}
+
+interface NavItem {
+  to?: string;
+  label: string;
+  icon: Icon;
+  children?: SubNavItem[];
+}
+
+interface NavSection {
+  title: string;
+  items: NavItem[];
 }
 
 const pageTitles: Record<string, string> = {
@@ -29,38 +45,75 @@ const roleLabels: Record<string, string> = {
   parent: 'Parent',
 };
 
+function homeTo(role?: string) {
+  if (role === 'teacher') return '/teacher-dashboard';
+  if (role === 'student') return '/student-dashboard';
+  if (role === 'parent') return '/parent-dashboard';
+  return '/dashboard';
+}
+
 function AppShell({ children }: { children: ReactNode }) {
   const location = useLocation();
   const navigate = useNavigate();
   const { user } = useCurrentUser();
+  const [peopleOpen, setPeopleOpen] = useState(true);
+
+  const role = user?.role;
+  const schoolHref = user?.school_id ? `/schools/${user.school_id}` : '/dashboard';
+
+  const sections: NavSection[] = [];
+  sections.push({ title: 'Overview', items: [{ to: homeTo(role), label: 'Dashboard', icon: LayoutDashboard }] });
+
+  if (role === 'super_admin') {
+    sections.push({
+      title: 'Academics',
+      items: [
+        {
+          label: 'People',
+          icon: Users,
+          children: [
+            { to: '/students', label: 'Students', icon: Users },
+            { to: '/teachers', label: 'Teachers', icon: UserSquare },
+          ],
+        },
+        { to: '/timetable', label: 'Timetable', icon: Calendar },
+      ],
+    });
+  } else if (role === 'school_admin') {
+    const academics: NavItem[] = [
+      { to: schoolHref, label: 'My school', icon: Building2 },
+      { to: '/timetable', label: 'Timetable', icon: Calendar },
+    ];
+    sections.push({ title: 'Academics', items: academics });
+  } else {
+    // teacher, student and parent see only their own pages
+    if (role === 'teacher') {
+      sections.push({ title: 'Academics', items: [{ to: '/timetable', label: 'Timetable', icon: Calendar }] });
+    }
+  }
+
+  // Top tab bar only if every tab leads to a real page
+  const topTabs: { to: string; label: string }[] = [];
+  if (role === 'super_admin') {
+    topTabs.push(
+      { to: '/dashboard', label: 'Dashboard' },
+      { to: '/students', label: 'Students' },
+      { to: '/teachers', label: 'Teachers' },
+      { to: '/timetable', label: 'Timetable' }
+    );
+  } else if (role === 'school_admin') {
+    topTabs.push({ to: '/dashboard', label: 'Dashboard' });
+    if (user?.school_id) topTabs.push({ to: `/schools/${user.school_id}`, label: 'My school' });
+    topTabs.push({ to: '/timetable', label: 'Timetable' });
+  } else if (role === 'teacher') {
+    topTabs.push(
+      { to: '/teacher-dashboard', label: 'Dashboard' },
+      { to: '/timetable', label: 'Timetable' }
+    );
+  }
 
   const title =
     pageTitles[location.pathname] ?? (location.pathname.startsWith('/schools/') ? 'School' : 'Dashboard');
-
-  const homeTo =
-    user?.role === 'teacher'
-      ? '/teacher-dashboard'
-      : user?.role === 'student'
-        ? '/student-dashboard'
-        : user?.role === 'parent'
-          ? '/parent-dashboard'
-          : '/dashboard';
-
-  const groups: { title: string; items: NavItem[] }[] = [
-    { title: 'Overview', items: [{ to: homeTo, label: 'Dashboard', icon: LayoutDashboard }] },
-    {
-      title: 'Academics',
-      items: [
-        ...(user?.role === 'super_admin'
-          ? [
-              { to: '/students', label: 'Students', icon: Users },
-              { to: '/teachers', label: 'Teachers', icon: BookOpen },
-            ]
-          : []),
-        { to: '/timetable', label: 'Timetable', icon: Calendar },
-      ],
-    },
-  ];
 
   const handleLogout = () => {
     localStorage.removeItem('authToken');
@@ -68,6 +121,14 @@ function AppShell({ children }: { children: ReactNode }) {
   };
 
   const initials = (user?.username?.slice(0, 2) || 'AH').toUpperCase();
+
+  const isActive = (to: string) =>
+    location.pathname === to || (to.startsWith('/schools/') && location.pathname.startsWith('/schools/'));
+
+  const navLinkClass = (active: boolean) =>
+    `flex w-auto min-h-[44px] items-center gap-3 rounded-btn px-3 text-left font-medium transition-colors lg:w-full ${
+      active ? 'bg-red font-semibold text-white' : 'text-[#d4cfc9] hover:bg-ink-2 hover:text-white'
+    }`;
 
   return (
     <div className="flex min-h-screen flex-wrap bg-paper font-sans text-tx">
@@ -84,57 +145,68 @@ function AppShell({ children }: { children: ReactNode }) {
           </span>
         </div>
 
-        <div className="w-auto lg:w-full">
-          <p className="px-3 pb-1.5 text-[11.5px] font-semibold uppercase tracking-[0.12em] text-ink-mute">
-            Overview
-          </p>
-          <div className="flex flex-row flex-wrap gap-0.5 lg:flex-col">
-            {groups[0].items.map((item) => {
-              const active = location.pathname === item.to;
-              return (
-                <Link
-                  key={item.label}
-                  to={item.to}
-                  aria-current={active ? 'page' : undefined}
-                  className={`flex w-auto min-h-[44px] items-center gap-3 rounded-btn px-3 text-left font-medium transition-colors lg:w-full ${
-                    active
-                      ? 'bg-red font-semibold text-white'
-                      : 'text-[#d4cfc9] hover:bg-ink-2 hover:text-white'
-                  }`}
-                >
-                  <item.icon size={20} strokeWidth={1.8} aria-hidden />
-                  <span>{item.label}</span>
-                </Link>
-              );
-            })}
+        {sections.map((section) => (
+          <div key={section.title} className="w-auto lg:w-full">
+            <p className="px-3 pb-1.5 text-[11.5px] font-semibold uppercase tracking-[0.12em] text-ink-mute">
+              {section.title}
+            </p>
+            <div className="flex flex-row flex-wrap gap-0.5 lg:flex-col">
+              {section.items.map((item) => {
+                if (item.children) {
+                  return (
+                    <div key={item.label} className="w-full">
+                      <button
+                        type="button"
+                        onClick={() => setPeopleOpen((v) => !v)}
+                        aria-expanded={peopleOpen}
+                        className="flex w-full min-h-[44px] items-center gap-3 rounded-btn px-3 text-left font-medium text-[#d4cfc9] transition-colors hover:bg-ink-2 hover:text-white"
+                      >
+                        {item.icon && <item.icon size={20} strokeWidth={1.8} aria-hidden />}
+                        <span className="flex-1">{item.label}</span>
+                        <ChevronDown
+                          size={17}
+                          strokeWidth={1.8}
+                          aria-hidden
+                          className={`transition-transform duration-150 ${peopleOpen ? 'rotate-180' : ''}`}
+                        />
+                      </button>
+                      {peopleOpen && (
+                        <div className="ml-[26px] flex flex-col border-l border-ink-3">
+                          {item.children.map((child) => {
+                            const active = isActive(child.to);
+                            return (
+                              <Link
+                                key={child.label}
+                                to={child.to}
+                                aria-current={active ? 'page' : undefined}
+                                className={`${navLinkClass(active)} pl-3`}
+                              >
+                                <child.icon size={18} strokeWidth={1.8} aria-hidden />
+                                <span>{child.label}</span>
+                              </Link>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  );
+                }
+                const active = isActive(item.to!);
+                return (
+                  <Link
+                    key={item.label}
+                    to={item.to!}
+                    aria-current={active ? 'page' : undefined}
+                    className={navLinkClass(active)}
+                  >
+                    {item.icon && <item.icon size={20} strokeWidth={1.8} aria-hidden />}
+                    <span>{item.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
           </div>
-        </div>
-
-        <div className="w-auto lg:w-full">
-          <p className="px-3 pb-1.5 text-[11.5px] font-semibold uppercase tracking-[0.12em] text-ink-mute">
-            Academics
-          </p>
-          <div className="flex flex-row flex-wrap gap-0.5 lg:flex-col">
-            {groups[1].items.map((item) => {
-              const active = location.pathname === item.to;
-              return (
-                <Link
-                  key={item.label}
-                  to={item.to}
-                  aria-current={active ? 'page' : undefined}
-                  className={`flex w-auto min-h-[44px] items-center gap-3 rounded-btn px-3 text-left font-medium transition-colors lg:w-full ${
-                    active
-                      ? 'bg-red font-semibold text-white'
-                      : 'text-[#d4cfc9] hover:bg-ink-2 hover:text-white'
-                  }`}
-                >
-                  <item.icon size={20} strokeWidth={1.8} aria-hidden />
-                  <span>{item.label}</span>
-                </Link>
-              );
-            })}
-          </div>
-        </div>
+        ))}
 
         <span className="hidden grow lg:block" />
 
@@ -154,7 +226,7 @@ function AppShell({ children }: { children: ReactNode }) {
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-semibold">{user?.username}</span>
             <span className="block text-[12.5px] text-ink-mute">
-              {user?.role ? roleLabels[user.role] ?? user.role : ''}
+              {role ? roleLabels[role] ?? role : ''}
             </span>
           </span>
           <button
@@ -186,8 +258,8 @@ function AppShell({ children }: { children: ReactNode }) {
               />
               <input
                 type="search"
-                placeholder="Search students or invoices"
-                aria-label="Search students or invoices"
+                placeholder="Search the school"
+                aria-label="Search the school"
                 className="min-h-[44px] w-full rounded-btn border border-line bg-white pl-[42px] pr-3.5"
               />
             </div>
@@ -203,6 +275,28 @@ function AppShell({ children }: { children: ReactNode }) {
             </button>
           </div>
         </div>
+
+        {topTabs.length >= 2 && (
+          <nav aria-label="Main" className="-mb-1 flex gap-1 overflow-x-auto border-b border-line">
+            {topTabs.map((tab) => {
+              const active = isActive(tab.to);
+              return (
+                <Link
+                  key={tab.label}
+                  to={tab.to}
+                  aria-current={active ? 'page' : undefined}
+                  className={`min-h-[44px] whitespace-nowrap border-b-2 px-3.5 pt-1 pb-2 text-[14px] font-medium transition-colors duration-150 ${
+                    active
+                      ? 'border-red text-ink'
+                      : 'border-transparent text-muted hover:text-ink'
+                  }`}
+                >
+                  {tab.label}
+                </Link>
+              );
+            })}
+          </nav>
+        )}
 
         {children}
       </main>

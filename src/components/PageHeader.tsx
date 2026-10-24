@@ -11,20 +11,20 @@ interface PageHeaderProps {
 
 function PageHeader({ title, subtitle, backTo, action }: PageHeaderProps) {
   return (
-    <div className="mb-6">
+    <div className="mb-5">
       {backTo && (
         <Link
           to={backTo}
-          className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-purple-600 transition mb-2"
+          className="inline-flex min-h-[44px] items-center gap-1.5 text-[13.5px] text-muted transition-colors duration-150 hover:text-tx"
         >
-          <ArrowLeft size={14} />
+          <ArrowLeft size={15} aria-hidden />
           Back
         </Link>
       )}
-      <div className="flex justify-between items-center">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-semibold text-gray-800">{title}</h2>
-          {subtitle && <p className="text-sm text-gray-500">{subtitle}</p>}
+          <h2 className="text-[26px]">{title}</h2>
+          {subtitle && <p className="text-[13.5px] text-muted">{subtitle}</p>}
         </div>
         {action}
       </div>

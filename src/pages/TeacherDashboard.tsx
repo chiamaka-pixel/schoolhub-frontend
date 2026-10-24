@@ -1,7 +1,14 @@
 import { useEffect, useState } from 'react';
 import apiClient from '../api/client';
+import GreetingCard from '../components/GreetingCard';
 import Card from '../components/Card';
-import PageHeader from '../components/PageHeader';
+import StatCard from '../components/StatCard';
+import Segmented from '../components/Segmented';
+import EmptyState from '../components/EmptyState';
+import Skeleton from '../components/Skeleton';
+import Toast, { useToast } from '../components/Toast';
+import { TextField, SelectField } from '../components/Controls';
+import Button from '../components/Button';
 
 interface Student {
   id: number;
@@ -21,44 +28,59 @@ interface Term {
   name: string;
 }
 
+function nameOf(value: string) {
+  return value.split('_').join(' ');
+}
+
 function TeacherDashboard() {
   const [students, setStudents] = useState<Student[]>([]);
   const [classes, setClasses] = useState<ClassOption[]>([]);
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [terms, setTerms] = useState<Term[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
   const [attStudent, setAttStudent] = useState('');
   const [attClass, setAttClass] = useState('');
   const [attDate, setAttDate] = useState('');
   const [attStatus, setAttStatus] = useState('present');
-  const [attMessage, setAttMessage] = useState('');
+  const [savingAtt, setSavingAtt] = useState(false);
 
   const [resStudent, setResStudent] = useState('');
   const [resSubject, setResSubject] = useState('');
   const [resTerm, setResTerm] = useState('');
   const [resCA, setResCA] = useState('');
   const [resExam, setResExam] = useState('');
-  const [resMessage, setResMessage] = useState('');
+  const [savingRes, setSavingRes] = useState(false);
+
+  const [toast, showToast] = useToast();
 
   useEffect(() => {
     const loadData = async () => {
-      const [studentsRes, classesRes, subjectsRes, termsRes] = await Promise.all([
-        apiClient.get('/students/'),
-        apiClient.get('/classes/'),
-        apiClient.get('/subjects/'),
-        apiClient.get('/terms/'),
-      ]);
-      setStudents(studentsRes.data);
-      setClasses(classesRes.data);
-      setSubjects(subjectsRes.data);
-      setTerms(termsRes.data);
+      try {
+        const [studentsRes, classesRes, subjectsRes, termsRes] = await Promise.all([
+          apiClient.get('/students/'),
+          apiClient.get('/classes/'),
+          apiClient.get('/subjects/'),
+          apiClient.get('/terms/'),
+        ]);
+        setStudents(studentsRes.data);
+        setClasses(classesRes.data);
+        setSubjects(subjectsRes.data);
+        setTerms(termsRes.data);
+      } catch {
+        setLoadError('Could not load your classes.');
+        showToast('Could not load your classes.');
+      } finally {
+        setLoading(false);
+      }
     };
     loadData();
   }, []);
 
   const handleMarkAttendance = async (e: React.FormEvent) => {
     e.preventDefault();
-    setAttMessage('');
+    setSavingAtt(true);
     try {
       await apiClient.post('/attendance/', {
         student: Number(attStudent),
@@ -66,18 +88,21 @@ function TeacherDashboard() {
         date: attDate,
         status: attStatus,
       });
-      setAttMessage('Attendance recorded successfully.');
       setAttStudent('');
       setAttClass('');
       setAttDate('');
-    } catch (err) {
-      setAttMessage('Could not record attendance. Check the details.');
+      setAttStatus('present');
+      showToast('Attendance recorded.');
+    } catch {
+      showToast('Could not record attendance. Check the details.');
+    } finally {
+      setSavingAtt(false);
     }
   };
 
   const handleEnterResult = async (e: React.FormEvent) => {
     e.preventDefault();
-    setResMessage('');
+    setSavingRes(true);
     try {
       await apiClient.post('/results/', {
         student: Number(resStudent),
@@ -86,145 +111,137 @@ function TeacherDashboard() {
         ca_score: Number(resCA),
         exam_score: Number(resExam),
       });
-      setResMessage('Result saved successfully.');
       setResStudent('');
       setResSubject('');
       setResTerm('');
       setResCA('');
       setResExam('');
-    } catch (err) {
-      setResMessage('Could not save result. Check the details.');
+      showToast('Result saved.');
+    } catch {
+      showToast('Could not save result. Check the details.');
+    } finally {
+      setSavingRes(false);
     }
   };
 
-  const fieldClass =
-    'w-full border border-gray-200 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-400 focus:border-transparent transition';
+  if (loading) {
+    return (
+      <div className="flex flex-col gap-5">
+        <Skeleton className="h-[200px] w-full rounded-hero" />
+        <div className="flex flex-wrap gap-4">
+          <Skeleton className="h-[132px] min-w-[200px] flex-1 rounded-card" />
+          <Skeleton className="h-[132px] min-w-[200px] flex-1 rounded-card" />
+          <Skeleton className="h-[132px] min-w-[200px] flex-1 rounded-card" />
+        </div>
+        <div className="grid gap-5 xl:grid-cols-2">
+          <Skeleton className="h-[360px] w-full rounded-card" />
+          <Skeleton className="h-[360px] w-full rounded-card" />
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-violet-50 via-white to-indigo-50 p-8">
-      <div className="max-w-2xl mx-auto">
-                 <PageHeader title="Teacher Dashboard" />        
-                 
-                 <Card>
-          <div className="space-y-8">
-            <div>
-              <h3 className="text-lg font-medium text-gray-700 mb-3">Mark Attendance</h3>
-              <form onSubmit={handleMarkAttendance} className="space-y-3">
-                <select
-                  value={attStudent}
-                  onChange={(e) => setAttStudent(e.target.value)}
-                  className={fieldClass}
-                >
-                  <option value="">-- Select Student --</option>
-                  {students.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.username}
-                    </option>
-                  ))}
-                </select>
-                <select
-                  value={attClass}
-                  onChange={(e) => setAttClass(e.target.value)}
-                  className={fieldClass}
-                >
-                  <option value="">-- Select Class --</option>
-                  {classes.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
-                <input
-                  type="date"
-                  value={attDate}
-                  onChange={(e) => setAttDate(e.target.value)}
-                  className={fieldClass}
-                />
-                <select
-                  value={attStatus}
-                  onChange={(e) => setAttStatus(e.target.value)}
-                  className={fieldClass}
-                >
-                  <option value="present">Present</option>
-                  <option value="absent">Absent</option>
-                  <option value="late">Late</option>
-                  <option value="excused">Excused</option>
-                </select>
-                {attMessage && <p className="text-sm text-gray-600">{attMessage}</p>}
-                <button
-                  type="submit"
-                  className="bg-violet-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-violet-700 transition"
-                >
-                  Save Attendance
-                </button>
-              </form>
-            </div>
+    <div className="flex flex-col gap-5">
+      <GreetingCard
+        note={
+          `${classes.length} ${classes.length === 1 ? 'class' : 'classes'} · ${subjects.length} ${subjects.length === 1 ? 'subject' : 'subjects'} ready to record`
+        }
+      />
 
-            <div>
-              <h3 className="text-lg font-medium text-gray-700 mb-3">Enter Result</h3>
-              <form onSubmit={handleEnterResult} className="space-y-3">
-                <select
-                  value={resStudent}
-                  onChange={(e) => setResStudent(e.target.value)}
-                  className={fieldClass}
-                >
-                  <option value="">-- Select Student --</option>
-                  {students.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.username}
-                    </option>
-                  ))}
-                </select>
-                <select
-                  value={resSubject}
-                  onChange={(e) => setResSubject(e.target.value)}
-                  className={fieldClass}
-                >
-                  <option value="">-- Select Subject --</option>
-                  {subjects.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.name}
-                    </option>
-                  ))}
-                </select>
-                <select
-                  value={resTerm}
-                  onChange={(e) => setResTerm(e.target.value)}
-                  className={fieldClass}
-                >
-                  <option value="">-- Select Term --</option>
-                  {terms.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.name}
-                    </option>
-                  ))}
-                </select>
-                <input
-                  type="number"
-                  placeholder="CA Score"
-                  value={resCA}
-                  onChange={(e) => setResCA(e.target.value)}
-                  className={fieldClass}
-                />
-                <input
-                  type="number"
-                  placeholder="Exam Score"
-                  value={resExam}
-                  onChange={(e) => setResExam(e.target.value)}
-                  className={fieldClass}
-                />
-                {resMessage && <p className="text-sm text-gray-600">{resMessage}</p>}
-                <button
-                  type="submit"
-                  className="bg-violet-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-violet-700 transition"
-                >
-                  Save Result
-                </button>
-              </form>
+      {loadError && <p className="text-sm text-red">{loadError}</p>}
+
+      <section className="flex flex-wrap gap-4">
+        <StatCard variant="red" label="My students" value={students.length} note="Assigned to you" />
+        <StatCard label="My subjects" value={subjects.length} note="Available to record results" />
+        <StatCard label="My classes" value={classes.length} note="Across the school" />
+      </section>
+
+      <div className="grid gap-5 xl:grid-cols-2">
+        <Card className="flex flex-col gap-4">
+          <p className="text-xs font-semibold uppercase tracking-[0.1em] text-muted">Mark attendance</p>
+          <form onSubmit={handleMarkAttendance} className="flex flex-col gap-3.5">
+            <SelectField
+              id="td-att-student"
+              label="Student"
+              value={attStudent}
+              onChange={(e) => setAttStudent(e.target.value)}
+              emptyOption="-- Select Student --"
+              options={students.map((s) => ({ value: String(s.id), label: nameOf(s.username) }))}
+              required
+            />
+            <SelectField
+              id="td-att-class"
+              label="Class"
+              value={attClass}
+              onChange={(e) => setAttClass(e.target.value)}
+              emptyOption="-- Select Class --"
+              options={classes.map((c) => ({ value: String(c.id), label: nameOf(c.name) }))}
+              required
+            />
+            <TextField id="td-att-date" label="Date" type="date" value={attDate} onChange={(e) => setAttDate(e.target.value)} required />
+            <div className="flex flex-col">
+              <p className="mb-1.5 block text-[13px] font-semibold" id="td-att-status-label">Status</p>
+              <Segmented
+                options={[
+                  { value: 'present', label: 'Present' },
+                  { value: 'absent', label: 'Absent' },
+                  { value: 'late', label: 'Late' },
+                  { value: 'excused', label: 'Excused' },
+                ]}
+                value={attStatus}
+                onChange={setAttStatus}
+                ariaLabel="Attendance status"
+              />
             </div>
-          </div>
+            <Button type="submit" variant="red" loading={savingAtt}>Save attendance</Button>
+          </form>
+        </Card>
+
+        <Card className="flex flex-col gap-4">
+          <p className="text-xs font-semibold uppercase tracking-[0.1em] text-muted">Enter result</p>
+          <form onSubmit={handleEnterResult} className="flex flex-col gap-3.5">
+            <SelectField
+              id="td-res-student"
+              label="Student"
+              value={resStudent}
+              onChange={(e) => setResStudent(e.target.value)}
+              emptyOption="-- Select Student --"
+              options={students.map((s) => ({ value: String(s.id), label: nameOf(s.username) }))}
+              required
+            />
+            <SelectField
+              id="td-res-subject"
+              label="Subject"
+              value={resSubject}
+              onChange={(e) => setResSubject(e.target.value)}
+              emptyOption="-- Select Subject --"
+              options={subjects.map((s) => ({ value: String(s.id), label: s.name }))}
+              required
+            />
+            <SelectField
+              id="td-res-term"
+              label="Term"
+              value={resTerm}
+              onChange={(e) => setResTerm(e.target.value)}
+              emptyOption="-- Select Term --"
+              options={terms.map((t) => ({ value: String(t.id), label: t.name }))}
+              required
+            />
+            <div className="grid gap-3.5 sm:grid-cols-2">
+              <TextField id="td-res-ca" label="CA score" type="number" min={0} max={100} value={resCA} onChange={(e) => setResCA(e.target.value)} required />
+              <TextField id="td-res-exam" label="Exam score" type="number" min={0} max={100} value={resExam} onChange={(e) => setResExam(e.target.value)} required />
+            </div>
+            <Button type="submit" variant="red" loading={savingRes}>Save result</Button>
+          </form>
         </Card>
       </div>
+
+      {classes.length === 0 && (
+        <EmptyState title="No classes assigned yet" hint="Your classes will appear once they are set up." />
+      )}
+
+      <Toast message={toast} />
     </div>
   );
 }

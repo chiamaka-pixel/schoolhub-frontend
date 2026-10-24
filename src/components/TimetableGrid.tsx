@@ -42,14 +42,14 @@ export function TimetableGrid({
 
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[800px] border-collapse border border-gray-200 bg-white rounded-lg shadow-sm">
+      <table className="w-full min-w-[800px] border-collapse rounded-panel border border-line bg-white">
         <thead>
-          <tr className="bg-violet-50">
-            <th className="w-32 p-2 text-xs font-medium text-gray-600 border-b border-r border-gray-200">
+          <tr>
+            <th className="w-32 border-b border-r border-line bg-tint p-2 text-left text-[12px] font-semibold uppercase tracking-[0.1em] text-red">
               Time
             </th>
             {DAYS_OF_WEEK.map((day) => (
-              <th key={day.value} className="p-2 text-xs font-medium text-gray-700 border-b border-r border-gray-200 text-center">
+              <th key={day.value} className="border-b border-l border-line bg-tint p-2 text-center text-[12px] font-semibold uppercase tracking-[0.1em] text-red">
                 {day.label}
               </th>
             ))}
@@ -58,7 +58,7 @@ export function TimetableGrid({
         <tbody>
           {TIME_SLOTS.map((slot, slotIdx) => (
             <tr key={slot}>
-              <td className="w-32 p-1 text-xs text-gray-500 border-r border-gray-200 text-right pr-2">
+              <td className="w-32 border-r border-b border-line p-1 pr-2 text-right text-[12px] tabular-nums text-muted">
                 {formatTime(slot)}
               </td>
               {DAYS_OF_WEEK.map((day) => {
@@ -73,47 +73,42 @@ export function TimetableGrid({
                 return (
                   <td
                     key={`${day.value}-${slotIdx}`}
-                    className="relative border-r border-b border-gray-100 p-1"
+                    className="relative border-l border-b border-line p-1"
                     style={{ height: '48px' }}
                   >
                     {entry && isStart && (
                       <div
-                        className={`absolute inset-0 rounded-md text-xs p-1.5 ${
+                        className={`absolute inset-0 rounded-btn bg-tint p-2 text-sm text-ink ${
                           editable && canEdit && (userRole === 'school_admin' || userRole === 'super_admin')
-                            ? 'cursor-pointer hover:shadow-md'
+                            ? 'cursor-pointer transition-shadow duration-150 hover:shadow-sm'
                             : ''
                         }`}
-                        style={{
-                          backgroundColor: 'rgba(139, 92, 246, 0.1)',
-                          border: '1px solid rgba(139, 92, 246, 0.3)',
-                          zIndex: 1,
-                          height: `${span * 48}px`,
-                        }}
+                        style={{ border: '1px solid #d1182b', zIndex: 1, height: `${span * 48}px` }}
                         onClick={() => editable && canEdit && onEdit?.(entry)}
                       >
-                        <div className="font-medium text-violet-800 truncate">{entry.class_name}</div>
-                        <div className="text-violet-700 truncate">{entry.subject_name}</div>
+                        <div className="truncate font-semibold text-[13.5px]">{entry.class_name}</div>
+                        <div className="truncate text-[12.5px] text-red">{entry.subject_name}</div>
                         {entry.teacher_username && (
-                          <div className="text-violet-600 truncate">{entry.teacher_username}</div>
+                          <div className="truncate text-[12.5px] text-muted">{entry.teacher_username}</div>
                         )}
-                        <div className="text-violet-500">
+                        <div className="text-[12px] tabular-nums text-muted">
                           {formatTime(entry.start_time)} - {formatTime(entry.end_time)}
                         </div>
                         {editable && canEdit && (userRole === 'school_admin' || userRole === 'super_admin') && (
-                          <div className="absolute top-1 right-1 flex gap-1">
+                          <div className="absolute right-1 top-1 flex gap-1">
                             <button
                               onClick={(e) => { e.stopPropagation(); onEdit?.(entry); }}
-                              className="text-violet-600 hover:text-violet-800 text-xs px-1"
+                              className="px-1 text-[12px] font-semibold text-ink transition-colors duration-150 hover:text-red"
                               title="Edit"
                             >
-                              ✎
+                              Edit
                             </button>
                             <button
                               onClick={(e) => { e.stopPropagation(); onDelete?.(entry); }}
-                              className="text-red-600 hover:text-red-800 text-xs px-1"
+                              className="px-1 text-[12px] font-semibold text-[#a30f20] transition-colors duration-150 hover:text-red"
                               title="Delete"
                             >
-                              ✕
+                              Del
                             </button>
                           </div>
                         )}
@@ -121,10 +116,10 @@ export function TimetableGrid({
                     )}
                     {editable && canEdit && !entry && isStart && (
                       <button
-                        onClick={() => onEdit?.({ 
-                          id: 0, 
-                          day_of_week: day.value, 
-                          start_time: slot, 
+                        onClick={() => onEdit?.({
+                          id: 0,
+                          day_of_week: day.value,
+                          start_time: slot,
                           end_time: TIME_SLOTS[slotIdx + 1] || slot,
                           class_assigned: 0,
                           class_name: '',
@@ -134,10 +129,10 @@ export function TimetableGrid({
                           teacher_username: null,
                           school: 0,
                         } as TimetableEntry)}
-                        className="absolute inset-0 border-2 border-dashed border-violet-300 rounded-md hover:border-violet-500 hover:bg-violet-50 transition-all flex items-center justify-center"
+                        className="absolute inset-0 flex items-center justify-center rounded-btn border border-dashed border-[#d4cfc9] bg-white text-[12px] font-semibold text-muted transition-colors duration-150 hover:border-red hover:bg-[#fdeef0] hover:text-red"
                         style={{ height: '48px' }}
                       >
-                        <span className="text-violet-400 text-xs">+ Add</span>
+                        + Add
                       </button>
                     )}
                   </td>
