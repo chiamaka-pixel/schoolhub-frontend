@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { GraduationCap, LogOut, Calendar, Home, Users, BookOpen, LayoutDashboard } from 'lucide-react';
+import { GraduationCap, LogOut, Calendar, Users, BookOpen, LayoutDashboard } from 'lucide-react';
 import useCurrentUser from '../hooks/useCurrentUser';
 
 function Navbar() {

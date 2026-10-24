@@ -39,7 +39,6 @@ function TimetablePage() {
   const [formEndTime, setFormEndTime] = useState('');
 
   const isAdmin = user?.role === 'school_admin' || user?.role === 'super_admin';
-  const isTeacher = user?.role === 'teacher';
   const isStudent = user?.role === 'student';
 
   const canManage = isAdmin;

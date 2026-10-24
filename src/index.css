@@ -1,4 +1,38 @@
 @import "tailwindcss";
-body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+@config "../tailwind.config.js";
+
+@layer base {
+  body {
+    margin: 0;
+    background: #f3f0ec;
+    color: #141416;
+    font-family: 'Instrument Sans', system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+
+  h1, h2, h3 {
+    font-family: 'Bricolage Grotesque', 'Instrument Sans', system-ui, sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  button, input {
+    font: inherit;
+    color: inherit;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:focus-visible, input:focus-visible {
+    outline: 2px solid #d1182b;
+    outline-offset: 2px;
+  }
 }
