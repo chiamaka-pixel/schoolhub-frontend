@@ -23,7 +23,13 @@ function Login() {
       localStorage.setItem('authToken', response.data.token);
       navigate('/dashboard');
     } catch (err) {
-      setError('Invalid username or password.');
+      if (err.response && err.response.status === 429) {
+        setError(err.response.data.detail);
+      } else if (err.response && err.response.status === 400) {
+        setError('Invalid username or password.');
+      } else {
+        setError('Something went wrong. Please try again.');
+      }
       setShaking(true);
     } finally {
       setSubmitting(false);
@@ -75,7 +81,7 @@ function Login() {
         </Button>
       </form>
       <p className="mt-4 text-center text-sm">
-        <Link to="/forgot-password" className="font-medium text-red transition-colors duration-150 hover:underline">
+        <Link to="/forgot-password" className="font-medium text-red transition-colors duration-150 underline">
           Forgot password?
         </Link>
       </p>
