@@ -21,7 +21,8 @@ function ForgotPassword() {
 
     try {
       await apiClient.post('/password_reset/', { email });
-      setMessage('If that email is registered, a reset link has been sent.');
+      setMessage('If that email has an account, we sent a 6-digit code. It expires in 10 minutes.');
+      navigate('/reset-password', { state: { email } });
     } catch (err) {
       setError('Something went wrong. Please try again.');
       setShaking(true);
