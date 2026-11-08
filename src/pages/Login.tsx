@@ -22,7 +22,7 @@ function Login() {
       const response = await apiClient.post('/login/', { username, password });
       localStorage.setItem('authToken', response.data.token);
       navigate('/dashboard');
-    } catch (err) {
+    } catch (err : any) {
       if (err.response && err.response.status === 429) {
         setError(err.response.data.detail);
       } else if (err.response && err.response.status === 400) {
