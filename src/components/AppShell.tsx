@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ComponentType, ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Bell, Building2, Calendar, ChevronDown, LayoutDashboard, LogOut,
-  Search, Users, UserSquare,
+  Menu, Search, Users, UserSquare, X,
 } from 'lucide-react';
 import useCurrentUser from '../hooks/useCurrentUser';
 
@@ -57,6 +57,22 @@ function AppShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const { user } = useCurrentUser();
   const [peopleOpen, setPeopleOpen] = useState(true);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  // Close the phone menu whenever the page changes
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname]);
+
+  // Close the phone menu with the Escape key
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
 
   const role = user?.role;
   const schoolHref = user?.school_id ? `/schools/${user.school_id}` : '/dashboard';
@@ -126,31 +142,71 @@ function AppShell({ children }: { children: ReactNode }) {
     location.pathname === to || (to.startsWith('/schools/') && location.pathname.startsWith('/schools/'));
 
   const navLinkClass = (active: boolean) =>
-    `flex w-auto min-h-[44px] items-center gap-3 rounded-btn px-3 text-left font-medium transition-colors lg:w-full ${
+    `flex w-full min-h-[44px] items-center gap-3 rounded-btn px-3 text-left font-medium transition-colors ${
       active ? 'bg-red font-semibold text-white' : 'text-[#d4cfc9] hover:bg-ink-2 hover:text-white'
     }`;
 
   return (
     <div className="flex min-h-screen flex-wrap bg-paper font-sans text-tx">
-      <aside className="flex w-full shrink-0 flex-col gap-5 bg-ink p-[22px] px-3.5 text-white lg:w-[248px]">
+      {/* Phone top bar (hidden on large screens) */}
+      <header className="flex w-full items-center justify-between bg-ink px-3.5 py-2 text-white lg:hidden">
+        <div className="flex items-center gap-3">
+          <span className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-btn bg-red font-display text-lg font-bold text-white">
+            S
+          </span>
+          <span className="font-display text-[18px] font-bold leading-tight">SchoolHub</span>
+        </div>
+        <button
+          type="button"
+          onClick={() => setMenuOpen(true)}
+          aria-label="Open menu"
+          aria-expanded={menuOpen}
+          className="grid h-11 w-11 place-items-center rounded-btn text-white transition-colors hover:bg-ink-2"
+        >
+          <Menu size={22} strokeWidth={1.8} aria-hidden />
+        </button>
+      </header>
+
+      {/* Dim background behind the phone menu */}
+      {menuOpen && (
+        <div
+          className="fixed inset-0 z-30 bg-black/50 lg:hidden"
+          onClick={() => setMenuOpen(false)}
+          aria-hidden
+        />
+      )}
+
+      <aside
+        className={`fixed inset-y-0 left-0 z-40 flex w-[280px] max-w-[85vw] shrink-0 flex-col gap-5 overflow-y-auto bg-ink p-[22px] px-3.5 text-white transition-transform duration-200 lg:static lg:z-auto lg:w-[248px] lg:translate-x-0 lg:overflow-visible ${
+          menuOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
         <div className="flex items-center gap-3 px-2">
           <span className="grid h-[38px] w-[38px] shrink-0 place-items-center rounded-btn bg-red font-display text-xl font-bold text-white">
             S
           </span>
-          <span className="min-w-0">
+          <span className="min-w-0 flex-1">
             <span className="block font-display text-[19px] font-bold leading-tight">SchoolHub</span>
             <span className="block truncate text-[12.5px] text-ink-mute">
               {user?.school_name || 'Sunrise Academy'}
             </span>
           </span>
+          <button
+            type="button"
+            onClick={() => setMenuOpen(false)}
+            aria-label="Close menu"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-btn text-ink-mute transition-colors hover:bg-ink-2 hover:text-white lg:hidden"
+          >
+            <X size={20} strokeWidth={1.8} aria-hidden />
+          </button>
         </div>
 
         {sections.map((section) => (
-          <div key={section.title} className="w-auto lg:w-full">
+          <div key={section.title} className="w-full">
             <p className="px-3 pb-1.5 text-[11.5px] font-semibold uppercase tracking-[0.12em] text-ink-mute">
               {section.title}
             </p>
-            <div className="flex flex-row flex-wrap gap-0.5 lg:flex-col">
+            <div className="flex flex-col gap-0.5">
               {section.items.map((item) => {
                 if (item.children) {
                   return (
