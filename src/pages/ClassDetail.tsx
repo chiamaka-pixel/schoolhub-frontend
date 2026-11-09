@@ -3,8 +3,11 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, BookOpen, CalendarCheck, Users } from 'lucide-react';
 import apiClient from '../api/client';
 import Card from '../components/Card';
+import Button from '../components/Button';
 import EmptyState from '../components/EmptyState';
 import Skeleton from '../components/Skeleton';
+
+type AttendanceStatus = 'present' | 'absent' | 'late' | 'excused';
 
 interface ClassOverview {
   id: number;
@@ -17,33 +20,38 @@ interface ClassOverview {
 interface AttendanceRecord {
   id: number;
   student: number;
-  status: 'present' | 'absent' | 'late' | 'excused';
+  status: AttendanceStatus;
   date: string;
 }
 
 const pillClass =
   'inline-block whitespace-nowrap rounded-full bg-[#e9e5df] px-2.5 py-[3px] text-[12.5px] font-semibold';
 
-const attendanceStyles: Record<string, string> = {
-  present: 'inline-block whitespace-nowrap rounded-full bg-ink px-2.5 py-[3px] text-[12.5px] font-semibold text-white',
-  absent: 'inline-block whitespace-nowrap rounded-full bg-red px-2.5 py-[3px] text-[12.5px] font-semibold text-white',
-  late: 'inline-block whitespace-nowrap rounded-full bg-[#e9e5df] px-2.5 py-[3px] text-[12.5px] font-semibold',
-  excused:
-    'inline-block whitespace-nowrap rounded-full border border-line bg-white px-2.5 py-[3px] text-[12.5px] font-semibold',
-  none: 'inline-block whitespace-nowrap rounded-full px-2.5 py-[3px] text-[12.5px] font-semibold text-muted',
-};
+const STATUS_OPTIONS: { value: AttendanceStatus; label: string }[] = [
+  { value: 'present', label: 'Present' },
+  { value: 'absent', label: 'Absent' },
+  { value: 'late', label: 'Late' },
+  { value: 'excused', label: 'Excused' },
+];
 
-const attendanceLabels: Record<string, string> = {
-  present: 'Present',
-  absent: 'Absent',
-  late: 'Late',
-  excused: 'Excused',
-  none: 'Not marked',
-};
+function statusButtonClass(selected: boolean, value: AttendanceStatus) {
+  const base =
+    'min-h-[44px] rounded-btn border px-1 text-[13px] font-semibold transition-colors duration-150';
+  if (!selected) return `${base} border-line bg-white text-muted hover:border-ink hover:text-ink`;
+  if (value === 'absent') return `${base} border-red bg-red text-white`;
+  return `${base} border-ink bg-ink text-white`;
+}
 
 function todayText() {
   // Local date as YYYY-MM-DD
   return new Date().toLocaleDateString('en-CA');
+}
+
+function errorText(data: any): string {
+  if (!data) return 'Could not save attendance. Please try again.';
+  if (typeof data === 'string') return data;
+  const parts = Object.values(data).flat().map(String);
+  return parts.length ? parts.join(' ') : 'Could not save attendance. Please try again.';
 }
 
 function ClassDetail() {
@@ -55,8 +63,12 @@ function ClassDetail() {
 
   const [date, setDate] = useState(todayText());
   const [records, setRecords] = useState<AttendanceRecord[]>([]);
+  const [draft, setDraft] = useState<Record<number, AttendanceStatus>>({});
   const [attLoading, setAttLoading] = useState(false);
   const [attError, setAttError] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
+  const [saving, setSaving] = useState(false);
+  const [saveMessage, setSaveMessage] = useState('');
 
   useEffect(() => {
     let cancelled = false;
@@ -95,10 +107,18 @@ function ClassDetail() {
         const response = await apiClient.get('/attendance/', {
           params: { class_assigned: id, date },
         });
-        if (!cancelled) setRecords(response.data);
+        if (cancelled) return;
+        const list: AttendanceRecord[] = response.data;
+        setRecords(list);
+        const next: Record<number, AttendanceStatus> = {};
+        list.forEach((r) => {
+          next[r.student] = r.status;
+        });
+        setDraft(next);
       } catch {
         if (!cancelled) {
           setRecords([]);
+          setDraft({});
           setAttError('Could not load attendance. Please try again.');
         }
       } finally {
@@ -110,7 +130,53 @@ function ClassDetail() {
     return () => {
       cancelled = true;
     };
-  }, [id, date]);
+  }, [id, date, reloadKey]);
+
+  const handleDateChange = (value: string) => {
+    setSaveMessage('');
+    setDate(value);
+  };
+
+  const setStatus = (studentId: number, status: AttendanceStatus) => {
+    setSaveMessage('');
+    setDraft((d) => ({ ...d, [studentId]: status }));
+  };
+
+  const markAllPresent = () => {
+    if (!data) return;
+    setSaveMessage('');
+    const next: Record<number, AttendanceStatus> = {};
+    data.students.forEach((s) => {
+      next[s.id] = 'present';
+    });
+    setDraft(next);
+  };
+
+  const handleSave = async () => {
+    if (!data) return;
+    setAttError('');
+    setSaveMessage('');
+
+    const payload = data.students
+      .filter((s) => draft[s.id])
+      .map((s) => ({ student: s.id, status: draft[s.id] }));
+
+    if (payload.length === 0) {
+      setAttError('Choose a status for at least one student.');
+      return;
+    }
+
+    setSaving(true);
+    try {
+      await apiClient.post(`/classes/${id}/attendance/`, { date, records: payload });
+      setSaveMessage('Attendance saved.');
+      setReloadKey((k) => k + 1);
+    } catch (err: any) {
+      setAttError(errorText(err.response?.data));
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const backButton = (
     <button
@@ -142,14 +208,12 @@ function ClassDetail() {
     );
   }
 
-  const statusByStudent = new Map<number, string>();
-  records.forEach((r) => statusByStudent.set(r.student, r.status));
-
   const counts = { present: 0, absent: 0, late: 0, excused: 0 };
   data.students.forEach((s) => {
-    const st = statusByStudent.get(s.id);
-    if (st && st in counts) counts[st as keyof typeof counts] += 1;
+    const st = draft[s.id];
+    if (st) counts[st] += 1;
   });
+  const savedCount = records.length;
 
   return (
     <div className="flex flex-col gap-5">
@@ -231,6 +295,9 @@ function ClassDetail() {
             <p className="mt-1 text-[13.5px] text-muted">
               Present {counts.present} · Absent {counts.absent} · Late {counts.late} · Excused {counts.excused}
             </p>
+            <p className="text-[12.5px] text-muted">
+              {savedCount > 0 ? `${savedCount} saved for this date` : 'Nothing saved for this date yet'}
+            </p>
           </div>
           <div className="flex flex-col gap-1">
             <label htmlFor="att-date" className="text-[13px] font-medium">
@@ -240,13 +307,22 @@ function ClassDetail() {
               id="att-date"
               type="date"
               value={date}
-              onChange={(e) => setDate(e.target.value)}
+              onChange={(e) => handleDateChange(e.target.value)}
               className="min-h-[44px] rounded-btn border border-line bg-white px-3.5 text-[15px] transition-colors hover:border-[#c9c4be] focus:border-red"
             />
           </div>
         </div>
 
-        {attError && <p className="text-[13px] font-medium text-red">{attError}</p>}
+        {attError && (
+          <p role="alert" className="text-[13px] font-medium text-red">
+            {attError}
+          </p>
+        )}
+        {saveMessage && (
+          <p role="status" className="text-[13px] font-medium text-ink">
+            {saveMessage}
+          </p>
+        )}
 
         {data.students.length === 0 ? (
           <EmptyState
@@ -257,20 +333,50 @@ function ClassDetail() {
         ) : attLoading ? (
           <Skeleton className="h-[160px] w-full rounded-card" />
         ) : (
-          <ul className="flex flex-col">
-            {data.students.map((s) => {
-              const st = statusByStudent.get(s.id) ?? 'none';
-              return (
+          <>
+            <div className="flex flex-wrap gap-2.5">
+              <Button type="button" size="sm" onClick={markAllPresent}>
+                Mark all present
+              </Button>
+            </div>
+
+            <ul className="flex flex-col">
+              {data.students.map((s) => (
                 <li
                   key={s.id}
-                  className="flex min-h-[44px] items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0"
+                  className="flex flex-col gap-2 border-b border-line py-3 last:border-b-0 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <span className="min-w-0 font-semibold capitalize">{s.name}</span>
-                  <span className={attendanceStyles[st]}>{attendanceLabels[st]}</span>
+                  <div
+                    role="group"
+                    aria-label={`Attendance for ${s.name}`}
+                    className="grid grid-cols-4 gap-1.5 sm:w-[340px]"
+                  >
+                    {STATUS_OPTIONS.map((opt) => {
+                      const selected = draft[s.id] === opt.value;
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          aria-pressed={selected}
+                          onClick={() => setStatus(s.id, opt.value)}
+                          className={statusButtonClass(selected, opt.value)}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </li>
-              );
-            })}
-          </ul>
+              ))}
+            </ul>
+
+            <div className="flex flex-wrap gap-2.5">
+              <Button type="button" variant="red" loading={saving} onClick={handleSave}>
+                {saving ? 'Saving...' : 'Save attendance'}
+              </Button>
+            </div>
+          </>
         )}
       </Card>
     </div>
