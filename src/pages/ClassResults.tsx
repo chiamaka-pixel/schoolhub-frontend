@@ -12,6 +12,7 @@ interface SubjectItem {
   id: number;
   name: string;
   code: string;
+  scored?: number;
 }
 
 interface StudentRow {
@@ -26,6 +27,7 @@ interface ResultsData {
   name: string;
   term: { id: number; name: string; session: string };
   limits: { ca_max: number; exam_max: number };
+  enrolled_count: number;
   subjects: SubjectItem[];
   subject: SubjectItem | null;
   students: StudentRow[];
@@ -235,7 +237,7 @@ function ClassResults() {
               <option value="">Choose a subject</option>
               {meta.subjects.map((s) => (
                 <option key={s.id} value={s.id}>
-                  {s.name} ({s.code})
+                  {s.name} ({s.code}) · {s.scored ?? 0}/{meta.enrolled_count} scored
                 </option>
               ))}
             </select>
