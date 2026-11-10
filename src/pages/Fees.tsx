@@ -6,6 +6,7 @@ import Card from '../components/Card';
 import Button from '../components/Button';
 import EmptyState from '../components/EmptyState';
 import Skeleton from '../components/Skeleton';
+import GenerateInvoices from '../components/GenerateInvoices';
 import { inputClass, labelClass } from '../components/Controls';
 
 interface LineItem {
@@ -21,6 +22,7 @@ interface Invoice {
   id: number;
   student_name: string;
   enrollment_str: string;
+  enrollment: number;
   is_overdue: boolean;
   status: string;
   original_amount: string;
@@ -467,6 +469,7 @@ function Fees() {
 
   return (
     <div className="flex flex-col gap-5">
+      <GenerateInvoices invoices={invoices} onDone={() => setReloadKey((k) => k + 1)} />
       <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {summaryCards.map((card) => (
           <Card key={card.label} className="flex flex-col gap-1">
