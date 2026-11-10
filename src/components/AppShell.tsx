@@ -3,7 +3,7 @@ import type { ComponentType, ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Bell, Building2, Calendar, ChevronDown, LayoutDashboard, LogOut,
-  Menu, Search, Users, UserSquare, X,
+  Menu, Receipt, Search, Users, UserSquare, X,
 } from 'lucide-react';
 import useCurrentUser from '../hooks/useCurrentUser';
 
@@ -32,6 +32,7 @@ const pageTitles: Record<string, string> = {
   '/students': 'Students',
   '/teachers': 'Teachers',
   '/timetable': 'Timetable',
+  '/fees': 'Fees',
   '/parent-dashboard': 'Parent Dashboard',
   '/teacher-dashboard': 'Teacher Dashboard',
   '/student-dashboard': 'Student Dashboard',
@@ -93,11 +94,13 @@ function AppShell({ children }: { children: ReactNode }) {
           ],
         },
         { to: '/timetable', label: 'Timetable', icon: Calendar },
+        { to: '/fees', label: 'Fees', icon: Receipt },
       ],
     });
   } else if (role === 'school_admin') {
     const academics: NavItem[] = [
       { to: schoolHref, label: 'My school', icon: Building2 },
+      { to: '/fees', label: 'Fees', icon: Receipt },
       { to: '/timetable', label: 'Timetable', icon: Calendar },
     ];
     sections.push({ title: 'Academics', items: academics });
