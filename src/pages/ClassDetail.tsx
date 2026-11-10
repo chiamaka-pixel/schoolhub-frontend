@@ -235,6 +235,10 @@ function ClassDetail() {
         <Button type="button" size="sm" onClick={() => navigate(`/classes/${data.id}/results`)}>
           Enter results
         </Button>
+                <Button type="button" size="sm" onClick={() => navigate(`/classes/${data.id}/report-cards`)}>
+          Report cards
+        </Button>
+        
       </div>
       <div className="grid gap-5 lg:grid-cols-2">
         <Card className="flex flex-col gap-3">

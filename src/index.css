@@ -48,3 +48,25 @@
 .animate-shake {
   animation: auth-shake 0.35s ease-in-out both;
 }
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+  .print-area {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+  }
+  .report-card {
+    break-after: page;
+    border: none;
+  }
+  .report-card:last-child {
+    break-after: auto;
+  }
+}
