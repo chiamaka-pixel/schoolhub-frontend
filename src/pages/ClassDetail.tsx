@@ -231,6 +231,11 @@ function ClassDetail() {
         </div>
       </div>
 
+            <div className="flex flex-wrap gap-2.5">
+        <Button type="button" size="sm" onClick={() => navigate(`/classes/${data.id}/results`)}>
+          Enter results
+        </Button>
+      </div>
       <div className="grid gap-5 lg:grid-cols-2">
         <Card className="flex flex-col gap-3">
           <p className="text-xs font-semibold uppercase tracking-[0.1em] text-muted">

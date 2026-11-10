@@ -11,6 +11,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import StudentDashboard from './pages/StudentDashboard';
 import ParentDashboard from './pages/ParentDashboard';
 import ClassDetail from './pages/ClassDetail';
+import ClassResults from './pages/ClassResults';
 import Fees from './pages/Fees';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
@@ -70,6 +71,14 @@ function App() {
           }
         />
 
+                <Route
+          path="/classes/:id/results"
+          element={
+            <ProtectedRoute>
+              <ClassResults />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path="/classes/:id"
           element={
