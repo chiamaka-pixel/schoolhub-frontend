@@ -10,6 +10,7 @@ import TimetablePage from './pages/TimetablePage';
 import ProtectedRoute from './components/ProtectedRoute';
 import StudentDashboard from './pages/StudentDashboard';
 import ParentDashboard from './pages/ParentDashboard';
+import ClassDetail from './pages/ClassDetail';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
 
@@ -56,6 +57,14 @@ function App() {
           element={
             <ProtectedRoute>
               <SchoolDetail />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/classes/:id"
+          element={
+            <ProtectedRoute>
+              <ClassDetail />
             </ProtectedRoute>
           }
         />

@@ -1,5 +1,5 @@
 import { useEffect, useState, useMemo } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import type { InputHTMLAttributes } from 'react';
 import {
   ArrowRight, Building2, Clock, Search, Users,
@@ -815,6 +815,7 @@ function SchoolDetail() {
                 label: nameOf(c.name),
                 pills: [{ text: nameOf(levelNameById.get(c.level) || 'No level'), kind: 'dark' }],
                 endpoint: 'classes',
+                href: `/classes/${c.id}`,
                 name: nameOf(c.name),
               }))}
               pending={pendingDelete}
@@ -1016,6 +1017,7 @@ const pillStyles: Record<SetupPill['kind'], string> = {
 };
 
 interface SetupListItem {
+    href?: string;
   key: string;
   label: string;
   pills: SetupPill[];
@@ -1048,7 +1050,17 @@ function SetupList({ items, pending, onRequestDelete, onCancelDelete, onConfirmD
         const confirming = pending?.key === item.key;
         return (
           <li key={item.key} className="flex flex-wrap items-center justify-between gap-3 border-b border-line py-3 last:border-b-0">
-            <span className="min-w-0 font-semibold">{item.label}</span>
+                        {item.href ? (
+              <Link
+                to={item.href}
+                className="inline-flex min-h-[44px] min-w-0 items-center gap-2 font-semibold transition-colors hover:text-red"
+              >
+                {item.label}
+                <ArrowRight size={14} aria-hidden className="text-muted" />
+              </Link>
+            ) : (
+              <span className="min-w-0 font-semibold">{item.label}</span>
+            )}
             <span className="flex flex-wrap items-center gap-2">
               {item.pills.map((pill, i) => (
                 <span
