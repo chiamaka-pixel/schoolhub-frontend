@@ -4,7 +4,8 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Bell, Building2, Calendar, ChevronDown, LayoutDashboard, LogOut,
   Menu, Receipt, Search, Users, UserSquare, X,
-} from 'lucide-react';
+}
+ from 'lucide-react';
 import useCurrentUser from '../hooks/useCurrentUser';
 
 type Icon = ComponentType<{ size?: number; strokeWidth?: number; 'aria-hidden'?: boolean }>;
@@ -33,6 +34,7 @@ const pageTitles: Record<string, string> = {
   '/teachers': 'Teachers',
   '/timetable': 'Timetable',
   '/fees': 'Fees',
+  '/teaching': 'Teaching',
   '/parent-dashboard': 'Parent Dashboard',
   '/teacher-dashboard': 'Teacher Dashboard',
   '/student-dashboard': 'Student Dashboard',
@@ -107,7 +109,13 @@ function AppShell({ children }: { children: ReactNode }) {
   } else {
     // teacher, student and parent see only their own pages
     if (role === 'teacher') {
-      sections.push({ title: 'Academics', items: [{ to: '/timetable', label: 'Timetable', icon: Calendar }] });
+      sections.push({
+        title: 'Academics',
+        items: [
+          { to: '/teaching', label: 'Teaching', icon: Clock },
+          { to: '/timetable', label: 'Timetable', icon: Calendar },
+        ],
+      });
     }
   }
 
@@ -127,6 +135,7 @@ function AppShell({ children }: { children: ReactNode }) {
   } else if (role === 'teacher') {
     topTabs.push(
       { to: '/teacher-dashboard', label: 'Dashboard' },
+      { to: '/teaching', label: 'Teaching' },
       { to: '/timetable', label: 'Timetable' }
     );
   }
