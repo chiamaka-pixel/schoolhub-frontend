@@ -6,6 +6,7 @@ import {
   Menu, Receipt, Search, Users, UserSquare, X,
 }
  from 'lucide-react';
+import { Clock } from 'lucide-react';
 import useCurrentUser from '../hooks/useCurrentUser';
 
 type Icon = ComponentType<{ size?: number; strokeWidth?: number; 'aria-hidden'?: boolean }>;
