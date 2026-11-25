@@ -13,6 +13,7 @@ import ParentDashboard from './pages/ParentDashboard';
 import ClassDetail from './pages/ClassDetail';
 import ClassResults from './pages/ClassResults';
 import ReportCards from './pages/ReportCards';
+import TeachingToday from './pages/TeachingToday';
 import Fees from './pages/Fees';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
@@ -80,6 +81,15 @@ function App() {
             </ProtectedRoute>
           }
         />  
+
+                <Route
+          path="/teaching"
+          element={
+            <ProtectedRoute>
+              <TeachingToday />
+            </ProtectedRoute>
+          }
+        />
                 <Route
           path="/classes/:id/results"
           element={
