@@ -33,7 +33,10 @@ function AuthSplit({ children }: AuthSplitProps) {
         {/* Mobile header */}
         <div className="flex items-center gap-3 px-6 py-4 lg:hidden">
           <span className="grid h-[36px] w-[36px] place-items-center rounded-btn bg-red font-display text-lg font-bold text-white">S</span>
-          <span className="font-display text-[17px] font-bold leading-tight">SchoolHub</span>
+          <span className="flex flex-col">
+            <span className="font-display text-[17px] font-bold leading-tight">SchoolHub</span>
+            <span className="text-[12.5px] leading-tight text-[#c9c4be]">Run your school in one place.</span>
+          </span>
         </div>
 
         {/* Desktop brand block */}
