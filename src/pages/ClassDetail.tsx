@@ -70,6 +70,9 @@ function ClassDetail() {
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState('');
 
+  // Everyone starts as present. Only the exceptions need a tap.
+  const statusOf = (studentId: number): AttendanceStatus => draft[studentId] ?? 'present';
+
   useEffect(() => {
     let cancelled = false;
 
@@ -157,14 +160,8 @@ function ClassDetail() {
     setAttError('');
     setSaveMessage('');
 
-    const payload = data.students
-      .filter((s) => draft[s.id])
-      .map((s) => ({ student: s.id, status: draft[s.id] }));
-
-    if (payload.length === 0) {
-      setAttError('Choose a status for at least one student.');
-      return;
-    }
+    const payload = data.students.map((s) => ({ student: s.id, status: statusOf(s.id) }));
+    if (payload.length === 0) return;
 
     setSaving(true);
     try {
@@ -208,12 +205,36 @@ function ClassDetail() {
     );
   }
 
+  const savedStatus: Record<number, AttendanceStatus> = {};
+  records.forEach((r) => {
+    savedStatus[r.student] = r.status;
+  });
+
   const counts = { present: 0, absent: 0, late: 0, excused: 0 };
   data.students.forEach((s) => {
-    const st = draft[s.id];
-    if (st) counts[st] += 1;
+    counts[statusOf(s.id)] += 1;
   });
-  const savedCount = records.length;
+  const savedCount = data.students.filter((s) => savedStatus[s.id] !== undefined).length;
+  const hasChanges = data.students.some((s) => savedStatus[s.id] !== statusOf(s.id));
+
+  const tagFor = (studentId: number) => {
+    const saved = savedStatus[studentId];
+    if (saved === undefined) {
+      return (
+        <span className="inline-block whitespace-nowrap rounded-full border border-line bg-white px-2 py-[2px] text-[11.5px] font-semibold text-muted">
+          Not saved
+        </span>
+      );
+    }
+    if (saved === statusOf(studentId)) {
+      return <span className="inline-block whitespace-nowrap rounded-full bg-[#e9e5df] px-2 py-[2px] text-[11.5px] font-semibold">Saved</span>;
+    }
+    return (
+      <span className="inline-block whitespace-nowrap rounded-full border border-red bg-white px-2 py-[2px] text-[11.5px] font-semibold text-red">
+        Changed
+      </span>
+    );
+  };
 
   return (
     <div className="flex flex-col gap-5">
@@ -223,7 +244,7 @@ function ClassDetail() {
           <h1 className="text-[28px] capitalize">{data.name}</h1>
           {data.term ? (
             <span className={pillClass}>
-              {data.term.name} · {data.term.session}
+              {data.term.name} &middot; {data.term.session}
             </span>
           ) : (
             <span className={pillClass}>No active term</span>
@@ -231,19 +252,19 @@ function ClassDetail() {
         </div>
       </div>
 
-            <div className="flex flex-wrap gap-2.5">
+      <div className="flex flex-wrap gap-2.5">
         <Button type="button" size="sm" onClick={() => navigate(`/classes/${data.id}/results`)}>
           Enter results
         </Button>
-                <Button type="button" size="sm" onClick={() => navigate(`/classes/${data.id}/report-cards`)}>
+        <Button type="button" size="sm" onClick={() => navigate(`/classes/${data.id}/report-cards`)}>
           Report cards
         </Button>
-        
       </div>
+
       <div className="grid gap-5 lg:grid-cols-2">
         <Card className="flex flex-col gap-3">
           <p className="text-xs font-semibold uppercase tracking-[0.1em] text-muted">
-            Students · {data.students.length}
+            Students &middot; {data.students.length}
           </p>
           {data.students.length === 0 ? (
             <EmptyState
@@ -268,7 +289,7 @@ function ClassDetail() {
 
         <Card className="flex flex-col gap-3">
           <p className="text-xs font-semibold uppercase tracking-[0.1em] text-muted">
-            Subjects · {data.subjects.length}
+            Subjects &middot; {data.subjects.length}
           </p>
           {data.subjects.length === 0 ? (
             <EmptyState
@@ -302,10 +323,11 @@ function ClassDetail() {
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.1em] text-muted">Attendance</p>
             <p className="mt-1 text-[13.5px] text-muted">
-              Present {counts.present} · Absent {counts.absent} · Late {counts.late} · Excused {counts.excused}
+              Present {counts.present} &middot; Absent {counts.absent} &middot; Late {counts.late} &middot; Excused {counts.excused}
             </p>
             <p className="text-[12.5px] text-muted">
-              {savedCount > 0 ? `${savedCount} saved for this date` : 'Nothing saved for this date yet'}
+              {savedCount} of {data.students.length} saved for this date
+              {hasChanges ? ' - you have unsaved changes' : ''}
             </p>
           </div>
           <div className="flex flex-col gap-1">
@@ -343,6 +365,10 @@ function ClassDetail() {
           <Skeleton className="h-[160px] w-full rounded-card" />
         ) : (
           <>
+            <p className="text-[13px] text-muted">
+              Everyone starts as Present. Tap only the students who are absent, late or excused, then save.
+            </p>
+
             <div className="flex flex-wrap gap-2.5">
               <Button type="button" size="sm" onClick={markAllPresent}>
                 Mark all present
@@ -355,14 +381,17 @@ function ClassDetail() {
                   key={s.id}
                   className="flex flex-col gap-2 border-b border-line py-3 last:border-b-0 sm:flex-row sm:items-center sm:justify-between"
                 >
-                  <span className="min-w-0 font-semibold capitalize">{s.name}</span>
+                  <span className="flex min-w-0 flex-wrap items-center gap-2">
+                    <span className="font-semibold capitalize">{s.name}</span>
+                    {tagFor(s.id)}
+                  </span>
                   <div
                     role="group"
                     aria-label={`Attendance for ${s.name}`}
                     className="grid grid-cols-4 gap-1.5 sm:w-[340px]"
                   >
                     {STATUS_OPTIONS.map((opt) => {
-                      const selected = draft[s.id] === opt.value;
+                      const selected = statusOf(s.id) === opt.value;
                       return (
                         <button
                           key={opt.value}
@@ -381,8 +410,8 @@ function ClassDetail() {
             </ul>
 
             <div className="flex flex-wrap gap-2.5">
-              <Button type="button" variant="red" loading={saving} onClick={handleSave}>
-                {saving ? 'Saving...' : 'Save attendance'}
+              <Button type="button" variant="red" loading={saving} disabled={!hasChanges} onClick={handleSave}>
+                {saving ? 'Saving...' : hasChanges ? 'Save attendance' : 'Attendance saved'}
               </Button>
             </div>
           </>

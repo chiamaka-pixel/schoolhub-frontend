@@ -2,12 +2,13 @@ import { useEffect, useState } from 'react';
 import type { ComponentType, ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
-  Bell, Building2, Calendar, ChevronDown, LayoutDashboard, LogOut,
+  Building2, Calendar, ChevronDown, LayoutDashboard, LogOut,
   Menu, Receipt, Search, Users, UserSquare, X,
 }
  from 'lucide-react';
 import { Clock } from 'lucide-react';
 import useCurrentUser from '../hooks/useCurrentUser';
+import NotificationBell from './NotificationBell';
 
 type Icon = ComponentType<{ size?: number; strokeWidth?: number; 'aria-hidden'?: boolean }>;
 
@@ -332,16 +333,7 @@ function AppShell({ children }: { children: ReactNode }) {
                 className="min-h-[44px] w-full rounded-btn border border-line bg-white pl-[42px] pr-3.5"
               />
             </div>
-            <button
-              type="button"
-              aria-label="Notifications, 3 new"
-              className="relative grid h-11 w-11 shrink-0 place-items-center rounded-btn border border-line bg-white transition-colors hover:border-ink"
-            >
-              <Bell size={20} strokeWidth={1.8} aria-hidden />
-              <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-red px-[5px] text-[11.5px] font-bold text-white">
-                3
-              </span>
-            </button>
+            <NotificationBell />
           </div>
         </div>
 

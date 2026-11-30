@@ -16,4 +16,21 @@ apiClient.interceptors.request.use((config) => {
   return config;
 });
 
+// If the server says the login token is expired or invalid, clear it and go to the login page.
+apiClient.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const status = error.response?.status;
+    const url: string = error.config?.url || '';
+    const hadToken = !!localStorage.getItem('authToken');
+    if (status === 401 && hadToken && !url.includes('/login/')) {
+      localStorage.removeItem('authToken');
+      if (window.location.pathname !== '/login') {
+        window.location.assign('/login');
+      }
+    }
+    return Promise.reject(error);
+  }
+);
+
 export default apiClient;
