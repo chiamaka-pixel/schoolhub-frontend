@@ -318,6 +318,40 @@ function ClassDetail() {
         </Card>
       </div>
 
+      <Card className="flex flex-col gap-3">
+        <p className="text-xs font-semibold uppercase tracking-[0.1em] text-muted">
+          Recorded for {date} &middot; {savedCount} of {data.students.length}
+        </p>
+        {savedCount === 0 ? (
+          <p className="text-[13.5px] text-muted">Nothing has been recorded for this date yet.</p>
+        ) : (
+          <ul className="flex flex-col">
+            {data.students.map((s) => (
+              <li
+                key={s.id}
+                className="flex min-h-[44px] items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0"
+              >
+                <span className="min-w-0 font-semibold capitalize">{s.name}</span>
+                {savedStatus[s.id] ? (
+                  <span
+                    className={
+                      savedStatus[s.id] === 'present'
+                        ? `${pillClass} capitalize`
+                        : 'inline-block whitespace-nowrap rounded-full bg-red px-2.5 py-[3px] text-[12.5px] font-semibold capitalize text-white'
+                    }
+                  >
+                    {savedStatus[s.id]}
+                  </span>
+                ) : (
+                  <span className="inline-block whitespace-nowrap rounded-full border border-line bg-white px-2.5 py-[3px] text-[12.5px] font-semibold text-muted">
+                    Not recorded
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
       <Card className="flex flex-col gap-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
