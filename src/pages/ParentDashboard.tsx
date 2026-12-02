@@ -118,6 +118,8 @@ function ParentDashboard() {
   const rate = attendance.length > 0 ? Math.round((yes / attendance.length) * 100) : null;
   const outstanding = invoices.reduce((total, inv) => total + Number(inv.balance || 0), 0);
 
+  const [tab, setTab] = useState<'children' | 'attendance' | 'fees'>('children');
+
   if (loading) {
     return (
       <div className="flex flex-col gap-5">
@@ -140,15 +142,16 @@ function ParentDashboard() {
       />
 
       <section className="flex flex-wrap gap-4">
-        <StatCard variant="red" label="My children" value={children.length} note="Linked to your account" />
-        <StatCard label="Attendance rate" value={rate === null ? '—' : rate} suffix={rate === null ? '' : '%'} note={`${yes} of ${attendance.length} days present`} />
+        <StatCard selected={tab === 'children'} onClick={() => setTab('children')} label="My children" value={children.length} note="Linked to your account" />
+        <StatCard selected={tab === 'attendance'} onClick={() => setTab('attendance')} label="Attendance rate" value={rate === null ? '—' : rate} suffix={rate === null ? '' : '%'} note={`${yes} of ${attendance.length} days present`} />
         <StatCard
-          label="Outstanding fees"
+          selected={tab === 'fees'} onClick={() => setTab('fees')} label="Outstanding fees"
           value={money(outstanding)}
           note={invoices.length > 0 ? `${invoices.length} ${invoices.length === 1 ? 'invoice' : 'invoices'} total` : 'No invoices yet'}
         />
       </section>
 
+      {(tab === 'children' || tab === 'fees') && (
       <Card>
         <p className="mb-3 text-xs font-semibold uppercase tracking-[0.1em] text-muted">My children</p>
         {children.length > 0 && (
@@ -173,7 +176,9 @@ function ParentDashboard() {
           <EmptyState icon={Users} title="No children linked" hint="Ask the school to link your account to a student." />
         )}
       </Card>
+      )}
 
+      {tab === 'children' && (
       <Card>
         <p className="mb-2 text-xs font-semibold uppercase tracking-[0.1em] text-muted">Results</p>
         <ul className="flex flex-col">
@@ -192,7 +197,9 @@ function ParentDashboard() {
           <EmptyState icon={ClipboardList} title="No results yet" hint="Results for your children will appear here." />
         )}
       </Card>
+      )}
 
+      {tab === 'attendance' && (
       <Card>
         <p className="mb-2 text-xs font-semibold uppercase tracking-[0.1em] text-muted">Attendance</p>
         <ul className="flex flex-col">
@@ -210,6 +217,7 @@ function ParentDashboard() {
           <EmptyState title="No attendance records yet" hint="Attendance for your children will appear here." />
         )}
       </Card>
+      )}
 
       {error && <p className="text-sm text-red">{error}</p>}
       <Toast message={toast} />

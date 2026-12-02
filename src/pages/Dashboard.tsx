@@ -297,12 +297,13 @@ function Dashboard() {
       {/* 2. Stats */}
       <section className="flex flex-wrap gap-4">
         <StatCard
-          variant="red"
+          to="/students"
           label="Students"
           value={scopeStudents.length}
           note={isSchoolAdmin ? 'Enrolled in your school' : 'Across all schools'}
         />
         <StatCard
+          to="/teachers"
           label="Teachers"
           value={scopeTeachers.length}
           note={isSchoolAdmin ? 'On the teaching staff' : 'Across all schools'}

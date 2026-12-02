@@ -494,7 +494,7 @@ function SchoolDetail() {
   return (
     <div className="flex flex-col gap-5">
       <section className="flex flex-wrap gap-4">
-        <StatCard variant="red" label="Students" value={students.length} note="Enrolled in this school" />
+        <StatCard label="Students" value={students.length} note="Enrolled in this school" />
         <StatCard label="Teachers" value={teachers.length} note="On the teaching staff" />
         <StatCard label="Classes" value={classes.length} note={`${subjects.length} ${subjects.length === 1 ? 'subject' : 'subjects'} offered`} />
       </section>
