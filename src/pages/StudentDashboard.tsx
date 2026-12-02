@@ -78,6 +78,8 @@ function StudentDashboard() {
     ? results.reduce((best, r) => (Number(r.total_score) > Number(best.total_score) ? r : best))
     : null;
 
+  const [tab, setTab] = useState<'results' | 'rate' | 'days'>('results');
+
   if (loading) {
     return (
       <div className="flex flex-col gap-5">
@@ -123,11 +125,12 @@ function StudentDashboard() {
       />
 
       <section className="flex flex-wrap gap-4">
-        <StatCard variant="red" label="Subjects graded" value={results.length} note={bestSubject ? `Best score: ${bestSubject.total_score}` : 'No results yet'} />
-        <StatCard label="Attendance rate" value={attendanceRate === null ? '—' : attendanceRate} suffix={attendanceRate === null ? '' : '%'} note={`${presentCount} of ${attendance.length} days present`} />
-        <StatCard label="Days recorded" value={attendance.length} note="Your attendance history" />
+        <StatCard selected={tab === 'results'} onClick={() => setTab('results')} label="Subjects graded" value={results.length} note={bestSubject ? `Best score: ${bestSubject.total_score}` : 'No results yet'} />
+        <StatCard selected={tab === 'rate'} onClick={() => setTab('rate')} label="Attendance rate" value={attendanceRate === null ? '—' : attendanceRate} suffix={attendanceRate === null ? '' : '%'} note={`${presentCount} of ${attendance.length} days present`} />
+        <StatCard selected={tab === 'days'} onClick={() => setTab('days')} label="Days recorded" value={attendance.length} note="Your attendance history" />
       </section>
 
+      {tab === 'results' && (
       <Card>
         <p className="mb-2 text-xs font-semibold uppercase tracking-[0.1em] text-muted">My results</p>
         <ul className="flex flex-col">
@@ -145,7 +148,9 @@ function StudentDashboard() {
           <EmptyState icon={ClipboardList} title="No results yet" hint="Your results will appear here once teachers record them." />
         )}
       </Card>
+      )}
 
+      {tab === 'days' && (
       <Card>
         <p className="mb-2 text-xs font-semibold uppercase tracking-[0.1em] text-muted">My attendance</p>
         <ul className="flex flex-col">
@@ -160,7 +165,24 @@ function StudentDashboard() {
           <EmptyState title="No attendance records yet" hint="Your attendance will appear here once teachers mark it." />
         )}
       </Card>
+      )}
 
+      {tab === 'rate' && (
+        <Card>
+          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.1em] text-muted">Attendance summary</p>
+          <ul className="flex flex-col">
+            {(['present', 'absent', 'late', 'excused'] as const).map((s) => (
+              <li key={s} className="flex items-center justify-between gap-2 border-b border-line py-3 last:border-b-0">
+                <span className="font-semibold capitalize">{s}</span>
+                <span className="tabular-nums text-muted">{attendance.filter((a) => String(a.status) === s).length} days</span>
+              </li>
+            ))}
+          </ul>
+          {attendance.length === 0 && (
+            <EmptyState title="No attendance records yet" hint="Your attendance will appear here once teachers mark it." />
+          )}
+        </Card>
+      )}
       {error && <p className="text-sm text-red">{error}</p>}
       <Toast message={toast} />
     </div>
