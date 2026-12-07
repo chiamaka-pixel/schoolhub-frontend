@@ -97,7 +97,15 @@ function ClassResults() {
       } catch (err: any) {
         if (cancelled) return;
         const status = err.response?.status;
-        if (status === 403) setError("You don't have access to enter results for this class.");
+        if (status === 403 && subjectId) {
+          // A subject remembered from another login may not belong to this teacher. Start fresh.
+          try {
+            sessionStorage.removeItem(storageKey);
+          } catch {
+            /* ignore */
+          }
+          setSubjectId('');
+        } else if (status === 403) setError("You don't have access to enter results for this class.");
         else if (status === 404) setError('Class not found.');
         else setError(errorText(err.response?.data, 'Something went wrong. Please try again.'));
       } finally {
@@ -159,6 +167,7 @@ function ClassResults() {
     return row && (row.ca !== '' || row.exam !== '');
   });
   const hasErrors = meta.students.some((s) => rowError(draft[s.id]) !== '');
+  const savedCount = meta.students.filter((s) => s.ca_score !== null && s.exam_score !== null).length;
 
   const setField = (studentId: number, field: 'ca' | 'exam', value: string) => {
     setSaveMessage('');
@@ -258,6 +267,9 @@ function ClassResults() {
               <p className="text-[13px] text-muted">
                 CA is out of {caMax} and Exam is out of {examMax}. Leave a student empty to skip them.
               </p>
+              <p className="text-[12.5px] text-muted">
+                {savedCount} of {meta.students.length} saved for {meta.subject ? meta.subject.name : 'this subject'}
+              </p>
 
               <div className="hidden grid-cols-[1fr_110px_110px_70px_50px] gap-3 border-b border-line pb-2 text-xs font-semibold uppercase tracking-[0.1em] text-muted sm:grid">
                 <span>Student</span>
@@ -274,12 +286,29 @@ function ClassResults() {
                   const complete = row.ca !== '' && row.exam !== '' && err === '';
                   const total = complete ? Number(row.ca) + Number(row.exam) : null;
                   const boxClass = `${inputClass} ${err ? 'border-red' : ''}`;
+                  const savedCa = s.ca_score === null ? '' : String(Number(s.ca_score));
+                  const savedExam = s.exam_score === null ? '' : String(Number(s.exam_score));
+                  const isSaved = s.ca_score !== null && s.exam_score !== null;
+                  const isChanged = isSaved && (row.ca !== savedCa || row.exam !== savedExam);
+                  const tag = !isSaved ? (
+                    <span className="inline-block whitespace-nowrap rounded-full border border-line bg-white px-2 py-[2px] text-[11.5px] font-semibold text-muted">
+                      Not saved
+                    </span>
+                  ) : isChanged ? (
+                    <span className="inline-block whitespace-nowrap rounded-full border border-red bg-white px-2 py-[2px] text-[11.5px] font-semibold text-red">
+                      Changed
+                    </span>
+                  ) : (
+                    <span className="inline-block whitespace-nowrap rounded-full bg-[#e9e5df] px-2 py-[2px] text-[11.5px] font-semibold">
+                      Saved
+                    </span>
+                  );
                   return (
                     <li
                       key={s.id}
                       className="grid grid-cols-2 items-center gap-3 border-b border-line py-3 last:border-b-0 sm:grid-cols-[1fr_110px_110px_70px_50px]"
                     >
-                      <span className="col-span-2 min-w-0 font-semibold capitalize sm:col-span-1">{s.name}</span>
+                      <span className="col-span-2 flex min-w-0 flex-wrap items-center gap-2 font-semibold capitalize sm:col-span-1">{s.name}{tag}</span>
 
                       <div className="flex flex-col gap-1">
                         <label htmlFor={`ca-${s.id}`} className="text-[12px] text-muted sm:hidden">
@@ -356,6 +385,34 @@ function ClassResults() {
               </div>
             </>
           )}
+        </Card>
+      )}
+
+      {subjectId && meta.subject && savedCount > 0 && (
+        <Card className="flex flex-col gap-3">
+          <p className="text-xs font-semibold uppercase tracking-[0.1em] text-muted">
+            Saved scores &middot; {meta.subject.name} &middot; {savedCount} of {meta.students.length}
+          </p>
+          <ul className="flex flex-col">
+            {meta.students.map((s) => {
+              if (s.ca_score === null || s.exam_score === null) return null;
+              const t = Number(s.ca_score) + Number(s.exam_score);
+              return (
+                <li
+                  key={s.id}
+                  className="flex flex-wrap items-center justify-between gap-2 border-b border-line py-3 last:border-b-0"
+                >
+                  <span className="font-semibold capitalize">{s.name}</span>
+                  <span className="text-[13.5px] tabular-nums text-muted">
+                    CA {Number(s.ca_score)} &middot; Exam {Number(s.exam_score)} &middot;{' '}
+                    <span className="font-semibold text-ink">
+                      Total {t} &middot; {gradeFor(t)}
+                    </span>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
         </Card>
       )}
     </div>
