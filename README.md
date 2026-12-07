@@ -1,75 +1,61 @@
-# React + TypeScript + Vite
+# SchoolHub - Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The website for SchoolHub, a multi-school management system. It talks to the backend API (repo `-schoolhub`).
 
-Currently, two official plugins are available:
+Stack: React, TypeScript, Vite, Tailwind CSS, React Router, Axios, lucide-react icons.
+Design: red, black and white. No blue.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Run it on your computer
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```powershell
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+The site opens at `http://localhost:5173`. It needs the backend running on port 8001.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+Create a file `.env` in this folder:
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+Other commands:
 
+```powershell
+npm run build     # checks the code and creates the dist folder
+npm run preview   # serves the built site locally
 ```
+
+## Pages
+
+| Address | Page | Who |
+|---|---|---|
+| `/` | Public homepage | Everyone |
+| `/login`, `/register-school` | Sign in, register a school | Everyone |
+| `/forgot-password`, `/reset-password` | Password reset | Everyone |
+| `/dashboard` | Admin and Super Admin dashboard | Admins |
+| `/schools/:id` | One school (Super Admin view) | Super Admin |
+| `/students`, `/teachers` | People lists | Admins |
+| `/fees` | Fees and invoices | Admins, parents |
+| `/timetable` | Timetable | Admins, teachers |
+| `/teacher-dashboard` | My classes, subjects, students | Teachers |
+| `/teaching` | Today's lessons | Teachers |
+| `/classes/:id` | Class page and attendance | Teachers, admins |
+| `/classes/:id/results` | Enter results | Teachers, admins |
+| `/classes/:id/report-cards` | Report cards (printable) | Teachers, admins |
+| `/parent-dashboard` | Parent dashboard | Parents |
+| `/student-dashboard` | Student dashboard | Students |
+
+## Folder guide
+
+## Notes
+
+- The login token is kept in the browser (`localStorage`) and sent with every request. A 401 answer sends the user to `/login`.
+- `StatCard` can be a plain box, a link (`to`), or a tab (`selected` and `onClick`). A selected card turns fully red.
+- The notification bell checks the backend every 60 seconds.
+- To change the homepage photos, replace the three files in `public/images` and keep the same names.
+
+## Deploy
+
+Render static site "School Hub Web". Build command `npm install && npm run build`, publish folder `dist`,
+environment variable `VITE_API_URL` set to the backend address plus `/api`, and a rewrite rule from `/*` to `/index.html`.
+Push to `main` and Render rebuilds. Push the backend first when both changed.
+
+Full project documentation is in the backend repo: `docs/PROJECT_DOCUMENTATION.md`.
