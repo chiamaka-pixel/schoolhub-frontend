@@ -310,8 +310,9 @@ function SchoolDetail() {
       setLogoFile(null);
       resetError('settings.logo');
       fetchData();
-    } catch {
-      showToast('Could not upload logo.');
+    } catch (err) {
+      const detail = (err as { response?: { data?: { logo?: string[] } } })?.response?.data?.logo?.[0];
+      showToast(detail || 'Could not upload logo.');
     }
   };
 
