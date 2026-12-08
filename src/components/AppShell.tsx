@@ -196,9 +196,13 @@ function AppShell({ children }: { children: ReactNode }) {
         }`}
       >
         <div className="flex items-center gap-3 px-2">
-          <span className="grid h-[38px] w-[38px] shrink-0 place-items-center rounded-btn bg-red font-display text-xl font-bold text-white">
+          {user?.school_logo ? (
+            <img src={user.school_logo} alt="" className="h-[38px] w-[38px] shrink-0 rounded-btn bg-white object-cover" />
+          ) : (
+            <span className="grid h-[38px] w-[38px] shrink-0 place-items-center rounded-btn bg-red font-display text-xl font-bold text-white">
             S
           </span>
+          )}
           <span className="min-w-0 flex-1">
             <span className="block font-display text-[19px] font-bold leading-tight">SchoolHub</span>
             <span className="block truncate text-[12.5px] text-ink-mute">
