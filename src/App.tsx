@@ -1,3 +1,4 @@
+import Privacy from './pages/Privacy';
 import Home from './pages/Home';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Login from './pages/Login';
@@ -133,6 +134,7 @@ function App() {
     </ProtectedRoute>
   }
 />
+        <Route path="/privacy" element={<Privacy />} />
         <Route path="/" element={<Home />} />
         <Route path="*" element={<Navigate to="/" />} />
       </Routes>

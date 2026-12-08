@@ -771,7 +771,10 @@ function Home() {
             </nav>
           </div>
           <div className="border-t border-[#31302D] pt-6">
-            <p className="text-[14px] text-[#ADABA7]">&copy; {new Date().getFullYear()} SchoolHub. All rights reserved.</p>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+              <p className="text-[14px] text-[#ADABA7]">&copy; {new Date().getFullYear()} SchoolHub. All rights reserved.</p>
+              <Link to="/privacy" className="text-[14px] text-[#ADABA7] transition-colors hover:text-white">Privacy Policy</Link>
+            </div>
           </div>
         </div>
       </footer>
